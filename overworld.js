@@ -6,10 +6,15 @@
  * and its name, blurb, stats and links fill the dialog when you walk up to it.
  *
  * Controls
- *   Desktop: arrows / WASD to walk, Space or Enter to open, 1-3 for a
- *            specific link, Esc for the classic scroll view.
+ *   Desktop: arrows / WASD to walk, hold Space to sprint, Enter to open,
+ *            1-3 for a specific link, M for the places list, Esc for the
+ *            classic scroll view.
  *            Switching skins (Walk / Glass / Classic) lives in views.js.
  *   Touch:   drag the stick to walk, A to open, or tap anywhere to walk there.
+ *
+ * Finding things: a minimap (bottom-right) shows every item as a dot, and the
+ * places list points at each one. Picking a place in either drops a dotted
+ * trail on the ground that leads to it.
  *
  * views.js remembers which skin was chosen; this file remembers your spot on
  * the map in sessionStorage, so the back button drops you where you were.
@@ -306,6 +311,27 @@
   .ow-fade{position:absolute;inset:0;background:#0a0a0f;opacity:0;pointer-events:none;transition:opacity .25s}
   .ow-fade.on{opacity:1}
   .ow-touch .ow-hint{display:none}
+  .ow-mini{position:absolute;right:16px;bottom:22px;border:2px solid #3a3a52;background:#0a0a0f;box-shadow:3px 3px 0 #000;line-height:0}
+  .ow-mini canvas{display:block;image-rendering:pixelated;cursor:pointer}
+  .ow-mini-tag{position:absolute;left:-2px;right:-2px;bottom:100%;margin-bottom:6px;font-size:7px;line-height:1.4;color:#8888a0;text-align:right;text-shadow:1px 1px 0 #000;white-space:nowrap;pointer-events:none}
+  .ow-mini-tag b{font-weight:400}
+  .ow-touch .ow-mini{right:max(16px,env(safe-area-inset-right));bottom:calc(max(46px,env(safe-area-inset-bottom)) + 88px)}
+  .ow-places{position:absolute;left:16px;top:calc(max(14px,env(safe-area-inset-top)) + 46px);display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-height:calc(100% - 140px)}
+  .ow-places .ow-btn{font-size:8px;padding:7px 9px}
+  .ow-places .ow-btn kbd{font:inherit;opacity:.55;margin-left:6px}
+  .ow-p-list{display:flex;flex-direction:column;background:rgba(15,15,23,.88);border:2px solid #3a3a52;box-shadow:3px 3px 0 #000;padding:4px;overflow:auto;min-height:0}
+  .ow-p-list[hidden]{display:none}
+  .ow-p-row{display:flex;align-items:center;gap:8px;font-family:'Press Start 2P',ui-monospace,monospace;font-size:8px;line-height:1;color:#b8b8c8;background:none;border:2px solid transparent;padding:6px 6px;cursor:pointer;text-align:left;white-space:nowrap}
+  .ow-p-row i{width:8px;height:8px;background:var(--c);box-shadow:1px 1px 0 #000;flex:none}
+  .ow-p-row span{flex:1;min-width:92px}
+  .ow-p-row em{width:10px;height:10px;display:flex;align-items:center;justify-content:center;flex:none}
+  .ow-p-row em::before{content:'';border:4px solid transparent;border-bottom:7px solid #8888a0;border-top:0;display:block}
+  .ow-p-row.here em{transform:none!important}
+  .ow-p-row.here em::before{border:0;width:6px;height:6px;background:var(--c)}
+  .ow-p-row:hover,.ow-p-row:focus-visible,.ow-p-row.hot{color:#fff;background:#1c1c28;outline:none}
+  .ow-p-row.on{border-color:var(--c);color:var(--c)}
+  .ow-p-row.on em::before{border-bottom-color:var(--c)}
+  .ow-touch .ow-places{top:calc(max(14px,env(safe-area-inset-top)) + 40px)}
   .ow-touch .ow-dialog{bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 60px)}
   @media (prefers-reduced-motion: reduce){.ow-intro .blink{animation:none}.ow-dialog{transition:none}}
   `;
@@ -324,18 +350,23 @@
     root.id = 'ow-root';
     root.className = touch ? 'ow-touch' : '';
     root.setAttribute('role', 'application');
-    root.setAttribute('aria-label', 'Walkable map of the site. Use arrow keys to walk and Space to open a page, or press Escape for the classic list.');
+    root.setAttribute('aria-label', 'Walkable map of the site. Use arrow keys to walk, hold Space to sprint and press Enter to open a page, or press Escape for the classic list.');
     root.innerHTML = `
       <canvas id="ow-canvas"></canvas>
       <div class="ow-hud">
         <div class="ow-title ow-px">WILL HOFNER<small>walk up to anything</small></div>
       </div>
       <div class="ow-dialog" id="ow-dialog" aria-live="polite"></div>
-      <div class="ow-hint ow-px" id="ow-hint">ARROWS / WASD walk &middot; SPACE open &middot; CLICK to walk there &middot; ESC classic</div>
+      <div class="ow-places" id="ow-places">
+        <button class="ow-btn" id="ow-p-toggle" type="button" aria-expanded="false" aria-controls="ow-p-list">PLACES${touch ? '' : '<kbd>M</kbd>'}</button>
+        <div class="ow-p-list" id="ow-p-list" hidden></div>
+      </div>
+      <div class="ow-mini" id="ow-mini"><div class="ow-mini-tag ow-px" id="ow-mini-tag">MAP</div><canvas id="ow-mini-c" aria-hidden="true"></canvas></div>
+      <div class="ow-hint ow-px" id="ow-hint">ARROWS walk &middot; hold SPACE sprint &middot; ENTER open &middot; M places &middot; ESC classic</div>
       ${touch ? '<div class="ow-stick" id="ow-stick"><div class="ow-knob" id="ow-knob"></div></div><button class="ow-a dim" id="ow-a" type="button" aria-label="Open">A</button>' : ''}
       <div class="ow-intro" id="ow-intro">
         <h1>WILLHOFNER.COM</h1>
-        <p>${touch ? 'drag the stick to walk<br>tap A to open' : 'arrow keys to walk<br>space to open'}</p>
+        <p>${touch ? 'drag the stick to walk<br>tap A to open' : 'arrow keys to walk<br>hold space to sprint<br>enter to open'}</p>
         <p class="blink">${touch ? 'TAP TO START' : 'PRESS ANY KEY'}</p>
       </div>
       <div class="ow-fade" id="ow-fade"></div>`;
@@ -379,6 +410,11 @@
     const steam = [];
     let steamT = 0;
 
+    // Wayfinding: the place being guided to, and the trail that leads there.
+    let target = null, guide = null, guideT = 0, rowsT = 0, hot = null;
+    const puffs = [];
+    let puffT = 0;
+
     // ---------------------------------------------------------- sizing ----
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -390,6 +426,7 @@
       const across = vw < 700 ? 12 : vw < 1200 ? 18 : 22;
       S = Math.max(1, Math.round(canvas.width / (across * T)));
       ctx.imageSmoothingEnabled = false;
+      sizeMini();
     }
 
     // ------------------------------------------------------ draw helpers --
@@ -744,6 +781,7 @@
 
     // ---------------------------------------------------------- update ----
     const SPEED = 74; // art px per second
+    const SPRINT = 1.9; // multiplier while Space is held
     function blockedBox(x, y) {
       const pts = [[x - 4, y - 4], [x + 3.9, y - 4], [x - 4, y - 0.1], [x + 3.9, y - 0.1]];
       return pts.some(([px, py]) => isSolid(Math.floor(px / T), Math.floor(py / T)));
@@ -769,12 +807,22 @@
       if (player.moving) {
         if (Math.abs(mx) > Math.abs(my)) player.dir = mx < 0 ? 'left' : 'right';
         else player.dir = my < 0 ? 'up' : 'down';
-        player.walkT += dt * Math.min(1, len);
-        const nx = player.x + mx * SPEED * dt;
+        const sprint = keys.has('sprint');
+        const speed = SPEED * (sprint ? SPRINT : 1);
+        player.walkT += dt * Math.min(1, len) * (sprint ? 1.6 : 1);
+        const ox = player.x, oy = player.y;
+        const nx = player.x + mx * speed * dt;
         if (!blockedBox(nx, player.y)) player.x = nx;
-        const ny = player.y + my * SPEED * dt;
+        const ny = player.y + my * speed * dt;
         if (!blockedBox(player.x, ny)) player.y = ny;
+        // Dust kicks up behind a sprint.
+        if (sprint && (player.x !== ox || player.y !== oy)) {
+          puffT += dt;
+          if (puffT > 0.07) { puffT = 0; puffs.push({ x: player.x - mx * 4 + (Math.random() - 0.5) * 4, y: player.y - 1, life: 0 }); }
+        }
       }
+      for (const p of puffs) p.life += dt;
+      while (puffs.length && puffs[0].life > 0.45) puffs.shift();
 
       // Which item are we standing next to?
       let best = null, bestD = 26;
@@ -785,6 +833,15 @@
       }
       near = best;
       if (near !== shownNear) { renderDialog(); shownNear = near; }
+
+      // Guide trail: re-route a few times a second, and stop once we arrive.
+      if (target && near === target) setTarget(null);
+      if (target) {
+        guideT += dt;
+        if (guideT > 0.2) { guideT = 0; guide = findPath(itemGoals(target)); }
+      }
+      rowsT += dt;
+      if (rowsT > 0.12) { rowsT = 0; refreshRows(); }
 
       // Pigeons scatter when you get close.
       for (const p of pigeons) {
@@ -855,6 +912,19 @@
         glow(it.cx, it.by - 5, it === near ? 30 : 22, it.color, it === near ? 0.42 : pulse);
       }
 
+      // Dotted trail to the place picked from the map or the places list.
+      if (target && guide) {
+        for (let i = 0; i < guide.length; i++) {
+          const a = 0.3 + 0.6 * Math.max(0, Math.sin(time * 6 - i * 0.9));
+          P(hexA(target.color, a), guide[i][0] - 1, guide[i][1] - 3, 3, 3);
+        }
+        ring(target.cx, target.by - 6, 13 + Math.sin(time * 5) * 2, target.color);
+      }
+      for (const p of puffs) {
+        const k = p.life / 0.45;
+        P(`rgba(200,200,215,${(0.5 * (1 - k)).toFixed(3)})`, p.x - 1, p.y - k * 5, 2, 2);
+      }
+
       // Everything that stands up gets drawn back to front.
       const list = [];
       for (const [x, y] of TREES) list.push({ y: y * T + 15, draw: () => drawTree(x, y) });
@@ -914,10 +984,162 @@
         ctx.fillText('FINISH', sx(a.cx), sy(a.by - 35.5));
       }
 
+      // Arrow at the edge of the screen when the picked place is out of view.
+      if (target) {
+        const px = sx(target.cx), py = sy(target.by - 8);
+        const mL = 40 * dpr, mR = canvas.width - 40 * dpr, mT = 80 * dpr, mB = canvas.height - 70 * dpr;
+        if (px < mL || px > mR || py < mT || py > mB) {
+          const cx = canvas.width / 2, cy = canvas.height / 2;
+          const dx = px - cx, dy = py - cy;
+          let k = 1;
+          if (dx > 0) k = Math.min(k, (mR - cx) / dx); else if (dx < 0) k = Math.min(k, (mL - cx) / dx);
+          if (dy > 0) k = Math.min(k, (mB - cy) / dy); else if (dy < 0) k = Math.min(k, (mT - cy) / dy);
+          const ax = cx + dx * k, ay = cy + dy * k, ang = Math.atan2(dy, dx);
+          const r = 9 * dpr, bob = Math.sin(time * 6) * 3 * dpr;
+          ctx.save();
+          ctx.translate(ax + Math.cos(ang) * bob, ay + Math.sin(ang) * bob); ctx.rotate(ang);
+          ctx.beginPath(); ctx.moveTo(r, 0); ctx.lineTo(-r * 0.7, -r * 0.8); ctx.lineTo(-r * 0.7, r * 0.8); ctx.closePath();
+          ctx.fillStyle = target.color; ctx.fill();
+          ctx.lineWidth = 2 * dpr; ctx.strokeStyle = '#0a0a0f'; ctx.stroke();
+          ctx.restore();
+          ctx.font = `${small}px "Press Start 2P", ui-monospace, monospace`;
+          const label = target.name.toUpperCase();
+          const w = ctx.measureText(label).width + small * 1.2, h = small * 1.9;
+          let lx = ax - Math.cos(ang) * (r * 2 + w / 2), ly = ay - Math.sin(ang) * (r * 2 + h);
+          lx = Math.max(w / 2 + 8 * dpr, Math.min(canvas.width - w / 2 - 8 * dpr, lx));
+          ctx.fillStyle = 'rgba(10,10,15,.9)';
+          ctx.fillRect(Math.round(lx - w / 2), Math.round(ly - h / 2), Math.round(w), Math.round(h));
+          ctx.fillStyle = target.color;
+          ctx.fillText(label, Math.round(lx), Math.round(ly + 1));
+        }
+      }
+
       // Soft vignette for the night-time feel.
       const g = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, Math.min(canvas.width, canvas.height) * 0.35, canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) * 0.75);
       g.addColorStop(0, 'rgba(5,5,10,0)'); g.addColorStop(1, 'rgba(5,5,10,.55)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      drawMini(viewW, viewH);
+    }
+
+    // ---------------------------------------------------------- minimap ---
+    // One pixel per tile, scaled up. Items are dots in their accent colour,
+    // the white box is what's on screen, the blinking dot is you.
+    const miniWrap = root.querySelector('#ow-mini');
+    const mini = root.querySelector('#ow-mini-c');
+    const miniTag = root.querySelector('#ow-mini-tag');
+    const mctx = mini.getContext('2d');
+    const miniBase = document.createElement('canvas');
+    miniBase.width = W; miniBase.height = H;
+    {
+      const m = miniBase.getContext('2d');
+      const COL = { [ROAD]: '#2c2c38', [WALK]: '#41414f', [BLD]: '#15151b', [GRASS]: '#1f4a2e', [PATH]: '#4f463c', [PROM]: '#4a3d33', [WATER]: '#12305a' };
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { m.fillStyle = COL[tileAt(x, y)]; m.fillRect(x, y, 1, 1); }
+    }
+    let MK = 4;
+    function sizeMini() {
+      MK = (touch || window.innerWidth < 1100) ? 3 : 4;
+      mini.width = Math.round(W * MK * dpr); mini.height = Math.round(H * MK * dpr);
+      mini.style.width = W * MK + 'px'; mini.style.height = H * MK + 'px';
+    }
+    function drawMini(viewW, viewH) {
+      const k = MK * dpr;
+      mctx.setTransform(k, 0, 0, k, 0, 0);
+      mctx.imageSmoothingEnabled = false;
+      mctx.drawImage(miniBase, 0, 0);
+      if (target && guide && guide.length) {
+        mctx.strokeStyle = target.color; mctx.lineWidth = 0.45; mctx.setLineDash([0.8, 0.8]); mctx.lineDashOffset = -time * 3;
+        mctx.beginPath(); mctx.moveTo(player.x / T, (player.y - 4) / T);
+        for (const [gx, gy] of guide) mctx.lineTo(gx / T, (gy - 4) / T);
+        mctx.stroke(); mctx.setLineDash([]);
+      }
+      mctx.strokeStyle = 'rgba(255,255,255,.55)'; mctx.lineWidth = 0.3;
+      mctx.strokeRect(Math.max(0.15, camX / T), Math.max(0.15, camY / T), Math.min(W - 0.3, viewW / T), Math.min(H - 0.3, viewH / T));
+      for (const it of items) {
+        const ix = it.cx / T, iy = (it.by - 8) / T, big = it === target || it === hot || it === near;
+        const r = big ? 1.15 : 0.8;
+        mctx.fillStyle = '#0a0a0f'; mctx.fillRect(ix - r - 0.3, iy - r - 0.3, r * 2 + 0.6, r * 2 + 0.6);
+        mctx.fillStyle = it.color; mctx.fillRect(ix - r, iy - r, r * 2, r * 2);
+        if (it === target || it === hot) {
+          const rr = r + 1 + (it === target ? 0.4 * Math.sin(time * 5) : 0);
+          mctx.strokeStyle = '#fff'; mctx.lineWidth = 0.3; mctx.strokeRect(ix - rr, iy - rr, rr * 2, rr * 2);
+        }
+      }
+      const px = player.x / T, py = (player.y - 6) / T;
+      mctx.fillStyle = '#0a0a0f'; mctx.fillRect(px - 1, py - 1, 2, 2);
+      mctx.fillStyle = Math.sin(time * 7) > -0.3 ? '#ffffff' : '#8888a0'; mctx.fillRect(px - 0.7, py - 0.7, 1.4, 1.4);
+    }
+    function miniItem(e) {
+      const r = mini.getBoundingClientRect();
+      const tx = (e.clientX - r.left) / MK, ty = (e.clientY - r.top) / MK;
+      let hit = null, hd = touch ? 3.2 : 2.2;
+      for (const it of items) {
+        const d = Math.hypot(tx - it.cx / T, ty - (it.by - 8) / T);
+        if (d < hd) { hit = it; hd = d; }
+      }
+      return { hit, tx, ty };
+    }
+    function setHot(it) {
+      if (hot === it) return;
+      hot = it;
+      miniTag.innerHTML = it ? `<b style="color:${esc(it.color)}">${esc(it.name.toUpperCase())}</b>` : (target ? `<b style="color:${esc(target.color)}">&rarr; ${esc(target.name.toUpperCase())}</b>` : 'MAP');
+      rows.forEach((row, i) => row.classList.toggle('hot', items[i] === it));
+    }
+    mini.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') setHot(miniItem(e).hit); });
+    mini.addEventListener('pointerleave', () => setHot(null));
+    mini.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (!started) { start(); return; }
+      const { hit, tx, ty } = miniItem(e);
+      if (hit) { setTarget(hit === target ? null : hit); return; }
+      // Empty spot on the map: walk there.
+      const gx = Math.floor(tx), gy = Math.floor(ty);
+      if (isSolid(gx, gy)) return;
+      const p = findPath([[gx, gy]]);
+      if (p && p.length) { path = p; pathGoal = [p[p.length - 1][0], p[p.length - 1][1]]; }
+    });
+
+    // ----------------------------------------------------- places list ----
+    const placesList = root.querySelector('#ow-p-list');
+    const placesBtn = root.querySelector('#ow-p-toggle');
+    placesList.innerHTML = items.map((it, i) => `<button class="ow-p-row" type="button" data-i="${i}" style="--c:${esc(it.color)}"><i></i><span>${esc(it.name.toUpperCase())}</span><em></em></button>`).join('');
+    const rows = [...placesList.querySelectorAll('.ow-p-row')];
+    const arrows = rows.map((r) => r.querySelector('em'));
+    function setPlaces(open, remember) {
+      placesList.hidden = !open;
+      placesBtn.setAttribute('aria-expanded', String(open));
+      if (remember) { try { localStorage.setItem('hof:places', open ? '1' : '0'); } catch (e) { /* ignore */ } }
+    }
+    function togglePlaces() { setPlaces(placesList.hidden, true); }
+    placesBtn.addEventListener('click', () => { togglePlaces(); placesBtn.blur(); });
+    placesList.addEventListener('click', (e) => {
+      const row = e.target.closest('.ow-p-row');
+      if (!row) return;
+      row.blur();
+      if (!started) start();
+      const it = items[+row.dataset.i];
+      setTarget(it === target ? null : it);
+      if (touch) setPlaces(false, false);
+    });
+    placesList.addEventListener('pointerover', (e) => { const row = e.target.closest('.ow-p-row'); if (row && e.pointerType !== 'touch') setHot(items[+row.dataset.i]); });
+    placesList.addEventListener('pointerleave', () => setHot(null));
+    function refreshRows() {
+      if (placesList.hidden) return;
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i], here = it === near;
+        rows[i].classList.toggle('here', here);
+        if (!here) arrows[i].style.transform = `rotate(${(Math.atan2(it.by - 8 - player.y, it.cx - player.x) * 180 / Math.PI + 90).toFixed(0)}deg)`;
+      }
+    }
+    function setTarget(it) {
+      target = it; guide = null; guideT = 1;
+      rows.forEach((row, i) => row.classList.toggle('on', items[i] === it));
+      const h = hot; hot = undefined; setHot(h || null);
+    }
+    {
+      let open = !touch && window.innerWidth >= 900;
+      try { const s = localStorage.getItem('hof:places'); if (s !== null && !touch) open = s === '1'; } catch (e) { /* ignore */ }
+      setPlaces(open, false);
     }
 
     function frame(now) {
@@ -943,7 +1165,7 @@
         <div class="ow-d-top"><span class="ow-d-name">${esc(it.name)}</span><span class="ow-d-brand">${esc(it.brand)}</span></div>
         <p class="ow-d-desc">${esc(it.desc)}</p>
         ${it.stats.length ? `<div class="ow-d-stats">${it.stats.map((s) => `<span><b>${esc(s.val)}</b>${esc(s.lbl)}</span>`).join('')}</div>` : ''}
-        <div class="ow-d-links">${it.links.map((l, i) => `<a href="${esc(l.href)}" data-i="${i}" class="${i === 0 ? 'primary' : ''}">${esc(l.text)}${touch ? '' : `<kbd>${i === 0 ? 'SPACE' : i + 1}</kbd>`}</a>`).join('')}</div>`;
+        <div class="ow-d-links">${it.links.map((l, i) => `<a href="${esc(l.href)}" data-i="${i}" class="${i === 0 ? 'primary' : ''}">${esc(l.text)}${touch ? '' : `<kbd>${i === 0 ? 'ENTER' : i + 1}</kbd>`}</a>`).join('')}</div>`;
       dialog.classList.add('on');
     }
     dialog.addEventListener('click', (e) => {
@@ -999,6 +1221,16 @@
       for (let n = found; n !== prev[n]; n = prev[n]) out.push([(n % W) * T + 8, ((n / W) | 0) * T + 12]);
       return out.reverse();
     }
+    // Tiles you can stand on to be "at" an item.
+    function itemGoals(it) {
+      const goals = [];
+      if (!it.solid) goals.push([it.x, it.y]);
+      for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1]]) {
+        const gx = it.x + dx, gy = it.y + dy;
+        if (!isSolid(gx, gy)) goals.push([gx, gy]);
+      }
+      return goals;
+    }
     function tapAt(clientX, clientY) {
       if (!started) { start(); return; }
       const wx = clientX * dpr / S + camX, wy = clientY * dpr / S + camY;
@@ -1010,14 +1242,8 @@
       }
       if (hit && hit === near) { renderDialog(); return; }
       let goals;
-      if (hit) {
-        goals = [];
-        if (!hit.solid) goals.push([hit.x, hit.y]);
-        for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1]]) {
-          const gx = hit.x + dx, gy = hit.y + dy;
-          if (!isSolid(gx, gy)) goals.push([gx, gy]);
-        }
-      } else {
+      if (hit) goals = itemGoals(hit);
+      else {
         const gx = Math.floor(wx / T), gy = Math.floor(wy / T);
         if (isSolid(gx, gy)) return;
         goals = [[gx, gy]];
@@ -1041,14 +1267,21 @@
       }
       const dir = KEYMAP[e.code];
       if (dir) { e.preventDefault(); keys.add(dir); return; }
-      if (e.code === 'Space' || e.code === 'Enter') {
-        if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#ow-dialog, .ow-hud') && e.code === 'Enter') return;
+      // Space is sprint (held); Enter opens whatever you're standing next to.
+      if (e.code === 'Space') { e.preventDefault(); keys.add('sprint'); return; }
+      if (e.code === 'Enter') {
+        if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#ow-dialog, .ow-places')) return;
         e.preventDefault(); interact(0); return;
       }
+      if (e.code === 'KeyM') { e.preventDefault(); togglePlaces(); return; }
       const n = parseInt(e.key, 10);
       if (n >= 1 && n <= 9) { e.preventDefault(); interact(n === 1 ? 0 : n - 1); }
     });
-    window.addEventListener('keyup', (e) => { const dir = KEYMAP[e.code]; if (dir) keys.delete(dir); });
+    window.addEventListener('keyup', (e) => {
+      const dir = KEYMAP[e.code];
+      if (dir) keys.delete(dir);
+      if (e.code === 'Space') { keys.delete('sprint'); if (active) e.preventDefault(); }
+    });
     window.addEventListener('blur', () => keys.clear());
 
     let down = null;
