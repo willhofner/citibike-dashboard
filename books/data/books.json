@@ -1,12 +1,12 @@
 {
- "generated": "2026-11-07T15:37:52.895816+00:00",
+ "generated": "2026-12-04T18:32:31.603484+00:00",
  "source": "goodreads widget user 142098266",
  "summary": {
   "totalBooks": 58,
   "totalPages": 17850,
   "avgRating": 3.5,
   "fiveStars": 6,
-  "toRead": 83,
+  "toRead": 84,
   "currentlyReading": 0
  },
  "books": [
@@ -941,6 +941,24 @@
  ],
  "currentlyReading": [],
  "toRead": [
+  {
+   "id": 49455,
+   "title": "Notes from Underground",
+   "author": "Fyodor Dostoevsky",
+   "pages": 136,
+   "isbn": "067973452X",
+   "rating": 0,
+   "review": null,
+   "dateRead": null,
+   "dateAdded": "2026-12-04",
+   "yearPublished": 1864,
+   "avgRating": 4.16,
+   "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1657562670l/49455._SY475_.jpg",
+   "link": "https://www.goodreads.com/review/show/9153399602",
+   "shelves": [
+    "to-read"
+   ]
+  },
   {
    "id": 77197,
    "title": "Assassin's Apprentice (Farseer Trilogy, #1)",
