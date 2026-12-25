@@ -344,39 +344,28 @@ const pack=us=>{const e=ext(us[0]);us.slice(1).forEach(n=>{const m=ext(n);let d=
 const lay=n=>{n.x=0;const k=vk(n);if(!k.length)return;k.forEach(lay);pack(k);n.x+=(mx(k[0])+mx(k.at(-1)))/2-ax(n)};
 function layout(){
  P.forEach(q=>q.v=0);
- const L=isO(jim)?[amy,jay]:[],R=isO(rob)?[mat,dv,jn]:[],mid=[me,...L,...R];mid.forEach(lay);const E={},over=GGS.some(isO);
- if(!over){pack(mid);const c=me.x+W;let a=(c-W/2+(L[0]?mx(jay):c-W/2))/2,b=(c+W/2+(R[0]?mx(jn):c+W/2))/2;
-  const need=4*W+2*FG;if(b-a<need){const s=(need-b+a)/2;a-=s;b+=s}
-  jim.x=a-W;rob.x=b-W;mid.forEach(n=>ext(n,E));ext(jim,E,1);ext(rob,E,1)}
- else{
-  // each side of the family is one block: brothers and sisters around the couple, their kids below, and the whole block pushes the other one over
-  const side=(top,kids,sibs)=>{const e={},all=[...kids];if(kids.length)pack(kids);top.x=kids.length?(mx(kids[0])+mx(kids.at(-1)))/2-W:0;kids.forEach(n=>ext(n,e));if(shown(top)){ext(top,e,1);
-    const add=(n,s)=>{lay(n);const m=ext(n);let d=s>0?-1e9:1e9;for(const r in m)if(e[r])d=s>0?Math.max(d,e[r][1]+G-m[r][0]):Math.min(d,e[r][0]-G-m[r][1]);shift(n,d);ext(n,e);all.push(n)};
-    // the spouse on the left keeps their family closest on the left, and the spouse on the right on the right
-    sibs.forEach(([g,l,n])=>isO(g)&&l.slice(0,n).reverse().forEach(k=>add(k,-1)));[...sibs].reverse().forEach(([g,l,n])=>isO(g)&&l.slice(n).forEach(k=>add(k,1)))}
-   return{e,mv:d=>{all.forEach(n=>shift(n,d));top.x+=d;for(const r in e)e[r]=[e[r][0]+d,e[r][1]+d]}}};
-  const A=side(jim,[me,...L],[[gH,hof,1],[gS,smith,1]]),B=side(rob,R,[[gR,sand,2],[gW,win,5]]);let d=-1e9;for(const r in B.e)if(A.e[r])d=Math.max(d,A.e[r][1]+FG-B.e[r][0]);
-  if(d===-1e9)d=me.x+3*W;B.mv(d);
-  for(const r of[...Object.keys(A.e),...Object.keys(B.e)]){const l=[A.e[r],B.e[r]].filter(Boolean);E[r]=[Math.min(...l.map(v=>v[0])),Math.max(...l.map(v=>v[1]))]}}
- const row1=[lou,kar,hen,boe,alo,hil],r0=[gH,gS,gR,gW].filter(shown),sideL={gH:0},own=n=>isO(n)?n.kids:[],bo=isO(C2),D=2*W+G,wid=l=>l.reduce((t,k)=>t+k.ps.length*W+G,0),
-  LS=new Map([[gH,own(lou)],[gR,own(hen)],[gW,own(alo)]]),RS=new Map([[gH,own(kar)],[gR,own(boe)],[gW,own(hil)]]),sl=n=>wid(LS.get(n)||[]),sr=n=>wid(RS.get(n)||[])+(n===gW&&bo?D:0),
-  e0={};mid.forEach(n=>ext(n,e0));const lows=Object.values(e0),wide=GGS.some(isO),deep=UP.some(shown),T=wide?(jim.x+rob.x)/2+W:(Math.min(...lows.map(v=>v[0]))+Math.max(...lows.map(v=>v[1])))/2,U_=D*(deep?2:1.5);
- // the four main couples: evenly spaced in the middle, or over their own kids when those are open
- if(!wide){[gH,gS,gR,gW].forEach((n,i)=>n.x=T-W+(i-1.5)*U_);jim.x=T-W-U_;rob.x=T-W+U_}
- else{const c0=(n,p)=>{const k=isO(n)?[...n.kids,n===gH||n===gS?jim:rob]:null;return k?(Math.min(...k.map(mx))+Math.max(...k.map(mx)))/2-W:p.x+(n===gH||n===gR?-1:1)*D/2};gH.x=c0(gH,jim);gS.x=c0(gS,jim);gR.x=c0(gR,rob);gW.x=c0(gW,rob)}
- const want=r0.map(n=>n.x);for(let i=1;i<r0.length;i++)r0[i].x=Math.max(r0[i].x,r0[i-1].x+D+sr(r0[i-1])+sl(r0[i])+(i===2?FG-G:0));
- {const m=r0.reduce((t,n,i)=>t+n.x-want[i],0)/(r0.length||1);r0.forEach(n=>n.x-=m)}
- GGS.forEach(g=>{let x=g.x;[...(LS.get(g)||[])].reverse().forEach(k=>k.x=x-=k.ps.length*W+G);x=g.x+D;(RS.get(g)||[]).forEach(k=>{k.x=x;x+=k.ps.length*W+G});if(g===gW&&bo){jjr.x=x;bk.x=Math.max(ax(jjr)-W/2,E[1][1]+FG)}});
- // everyone further back: each couple sits centered under its own parents
- {const kin=n=>n.ps.map(q=>q.pu).filter(m=>m&&DIR.has(m)&&shown(m)),mv=(n,d)=>{n.x+=d;if(n===hil&&bo)jsr.x+=d;kin(n).forEach(m=>mv(m,d))},
-   lay_=n=>{const k=kin(n),c={};k.forEach((m,i)=>{const e=lay_(m);if(i){let d=-1e9;for(const r in e)if(c[r])d=Math.max(d,c[r][1]+G-e[r][0]);mv(m,d);for(const r in e)e[r]=[e[r][0]+d,e[r][1]+d]}for(const r in e)c[r]=c[r]?[Math.min(c[r][0],e[r][0]),Math.max(c[r][1],e[r][1])]:e[r]});
-    n.x=k.length>1?(k[0].x+k.at(-1).x)/2:k.length?k[0].x+(k[0]===n.ps[0].pu?W/2:-W/2):0;c[n.row]=[n.x-(n===hil&&bo?W+G:0),n.x+2*W];if(n===hil)jsr.x=n.x-W-G;return c};
-  const tops=row1.filter(shown),c={},A=[];tops.forEach((m,i)=>{const e=lay_(m);if(i){let d=-1e9;for(const r in e)if(c[r])d=Math.max(d,c[r][1]+(gOf(m)===gOf(tops[i-1])?G:FG)-e[r][0]);
-    // without anything further back open, sit right above the couple below
-    if(!deep){const g=gOf(m),w=(m===g.ps[0].pu?-D/2:D/2)+g.x-tops[0].x;d=Math.max(d,w)}
-    mv(m,d);for(const r in e)e[r]=[e[r][0]+d,e[r][1]+d]}for(const r in e)c[r]=c[r]?[Math.min(c[r][0],e[r][0]),Math.max(c[r][1],e[r][1])]:e[r]});
-  if(tops.length){const l=Math.min(...Object.values(c).map(v=>v[0])),h=Math.max(...Object.values(c).map(v=>v[1])),gs=r0.filter(g=>tops.some(m=>gOf(m)===g)),mid_=r0.length===4?(r0[0].x+r0[3].x)/2+W:(gs[0].x+gs.at(-1).x)/2+W,d=mid_-(l+h)/2;tops.forEach(m=>mv(m,d))}}
- {const R=row1.filter(n=>n.x<gOf(n).x),L=row1.filter(n=>!R.includes(n));R.reverse().forEach((n,i)=>n.bus=36+i*20);L.forEach((n,i)=>n.bus=36+i*20);EDG.forEach(e=>{if(row1.includes(e.n))e.bus=e.n.bus})}
+ const L=isO(jim)?[amy,jay]:[],R=isO(rob)?[mat,dv,jn]:[],mid=[me,...L,...R],own=n=>isO(n)?n.kids:[],bo=isO(C2),sJ=shown(jim),sR=shown(rob),
+  row1=[lou,kar,hen,boe,alo,hil],r0=[gH,gS,gR,gW].filter(shown),
+  LS=new Map([[gH,own(lou)],[gR,own(hen)],[gW,own(alo)]]),RS=new Map([[gH,own(kar)],[gR,own(boe)],[gW,own(hil)]]),
+  kin=n=>n.ps.map(q=>q.pu).filter(m=>m&&DIR.has(m)&&shown(m)),inc=(e,m)=>{for(const r in m)e[r]=e[r]?[Math.min(e[r][0],m[r][0]),Math.max(e[r][1],m[r][1])]:[...m[r]]},
+  mid2=!L.length&&!R.length;mid.forEach(lay);
+ // which kids hang below each couple, and which brothers and sisters stand beside it
+ const kidsBelow=n=>mid2?[]:n===jim?[me,...L]:n===rob?(sJ?R:[me,...R]):[],
+  beside=n=>{if(n===jim||n===rob){const f=n===jim?[[gH,hof,1],[gS,smith,1]]:[[gR,sand,2],[gW,win,5]];return[f.flatMap(([g,l,k])=>isO(g)?l.slice(0,k).reverse():[]),[...f].reverse().flatMap(([g,l,k])=>isO(g)?l.slice(k):[])]}
+   return[n===hil&&bo?[jsr]:[...(LS.get(n)||[])].reverse(),[...(RS.get(n)||[]),...(n===gW&&bo?[jjr]:[])]]};
+ // one couple with everything above it: parents side by side, the couple exactly centered under them
+ const ped=n=>{const e={},cs=[n],us=[],mv=d=>{cs.forEach(m=>m.x+=d);us.forEach(m=>shift(m,d));for(const r in e)e[r]=[e[r][0]+d,e[r][1]+d]},k=kin(n);
+  k.forEach((m,i)=>{const q=ped(m);if(i){let d=-1e9;for(const r in q.e)if(e[r])d=Math.max(d,e[r][1]+(n===jim||n===rob?FG:G)-q.e[r][0]);q.mv(d)}inc(e,q.e);cs.push(...q.cs);us.push(...q.us)});
+  n.x=k.length>1?(k[0].x+k[1].x)/2:k.length?k[0].x+(k[0]===n.ps[0].pu?W/2:-W/2):0;inc(e,{[n.row]:[n.x,n.x+2*W]});
+  const kb=kidsBelow(n);if(kb.length){pack(kb);const d=n.x+W-(mx(kb[0])+mx(kb.at(-1)))/2;kb.forEach(m=>{shift(m,d);inc(e,ext(m));us.push(m)})}
+  beside(n).forEach((l,s)=>l.forEach(m=>{lay(m);const x=ext(m);if(m===jjr)x[1]=[m.x+W/2,m.x+1.5*W];let d=s?-1e9:1e9;for(const r in x)if(e[r])d=s?Math.max(d,e[r][1]+G-x[r][0]):Math.min(d,e[r][0]-G-x[r][1]);shift(m,d);for(const r in x)x[r]=[x[r][0]+d,x[r][1]+d];inc(e,x);us.push(m)}));
+  return{e,mv,cs,us}};
+ const A=sJ?ped(jim):null,B=sR?ped(rob):null;
+ if(A&&B){let d=-1e9;for(const r in B.e)if(A.e[r])d=Math.max(d,A.e[r][1]+FG-B.e[r][0]);B.mv(d)}
+ if(mid2||(!A&&!B)){const set=()=>shift(me,(A&&B?(jim.x+rob.x)/2:A?jim.x+W/2:B?rob.x-W/2:0)-me.x);set();
+  if(A&&B)for(let i=0;i<6;i++){const m=ext(me);let o=0;for(const r in m){if(A.e[r])o=Math.max(o,A.e[r][1]+G-m[r][0]);if(B.e[r])o=Math.max(o,m[r][1]+G-B.e[r][0])}if(o<=0)break;B.mv(2*o);set()}}
+ if(bo)bk.x=ax(jjr)-W/2;
+ row1.forEach(n=>n.bus=50);EDG.forEach(e=>{if(row1.includes(e.n))e.bus=50});
  const jv=shown(jo);if(jv){jo.x=ax(sand[0])+W/2-W;const o=[...r0,...r0.flatMap(g=>[...(LS.get(g)||[]),...(RS.get(g)||[])]),...(bo?[jjr]:[])];for(let i=0;i<40;i++){const h=o.find(n=>n.x<jo.x+2*W+G&&jo.x<n.x+n.ps.length*W+G);if(!h)break;jo.x=h.x-2*W-G}}
  const mark=n=>{n.ps.forEach((q,i)=>{q.v=1;q.tx=n.x+i*W;q.ty=Y[n.row]});vk(n).forEach(mark)};
  [...mid,...[jim,rob,...GGS,...row1,...UP,jo].filter(shown),...r0.flatMap(g=>[...(LS.get(g)||[]),...(RS.get(g)||[])]),...(bo?[jsr,jjr,bk]:[])].forEach(n=>{n.ps.forEach((q,i)=>{q.v=1;q.tx=n.x+i*W;q.ty=Y[n.row]})});mid.forEach(mark);
