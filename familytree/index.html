@@ -348,7 +348,7 @@ function layout(){
   row1=[lou,kar,hen,boe,alo,hil],r0=[gH,gS,gR,gW].filter(shown),
   LS=new Map([[gH,own(lou)],[gR,own(hen)],[gW,own(alo)]]),RS=new Map([[gH,own(kar)],[gR,own(boe)],[gW,own(hil)]]),
   kin=n=>n.ps.map(q=>q.pu).filter(m=>m&&DIR.has(m)&&shown(m)),inc=(e,m)=>{for(const r in m)e[r]=e[r]?[Math.min(e[r][0],m[r][0]),Math.max(e[r][1],m[r][1])]:[...m[r]]},
-  mid2=!L.length&&!R.length;mid.forEach(lay);
+  mid2=!L.length&&!R.length&&sJ===sR;mid.forEach(lay);
  // which kids hang below each couple, and which brothers and sisters stand beside it
  const kidsBelow=n=>mid2?[]:n===jim?[me,...L]:n===rob?(sJ?R:[me,...R]):[],
   beside=n=>{if(n===jim||n===rob){const f=n===jim?[[gH,hof,1],[gS,smith,1]]:[[gR,sand,2],[gW,win,5]];return[f.flatMap(([g,l,k])=>isO(g)?l.slice(0,k).reverse():[]),[...f].reverse().flatMap(([g,l,k])=>isO(g)?l.slice(k):[])]}
@@ -357,7 +357,7 @@ function layout(){
  const ped=n=>{const e={},cs=[n],us=[],mv=d=>{cs.forEach(m=>m.x+=d);us.forEach(m=>shift(m,d));for(const r in e)e[r]=[e[r][0]+d,e[r][1]+d]},k=kin(n);
   k.forEach((m,i)=>{const q=ped(m);if(i){let d=-1e9;for(const r in q.e)if(e[r])d=Math.max(d,e[r][1]+(n===jim||n===rob?FG:G)-q.e[r][0]);q.mv(d)}inc(e,q.e);cs.push(...q.cs);us.push(...q.us)});
   n.x=k.length>1?(k[0].x+k[1].x)/2:k.length?k[0].x+(k[0]===n.ps[0].pu?W/2:-W/2):0;inc(e,{[n.row]:[n.x,n.x+2*W]});
-  const kb=kidsBelow(n);if(kb.length){pack(kb);const d=n.x+W-(mx(kb[0])+mx(kb.at(-1)))/2;kb.forEach(m=>{shift(m,d);inc(e,ext(m));us.push(m)})}
+  const kb=kidsBelow(n);if(kb.length){pack(kb);const mc=m=>m===me&&n===rob?m.x+1.5*W:mx(m),d=n.x+W-(mc(kb[0])+mc(kb.at(-1)))/2;kb.forEach(m=>{shift(m,d);inc(e,ext(m));us.push(m)})}
   beside(n).forEach((l,s)=>l.forEach(m=>{lay(m);const x=ext(m);if(m===jjr)x[1]=[m.x+W/2,m.x+1.5*W];let d=s?-1e9:1e9;for(const r in x)if(e[r])d=s?Math.max(d,e[r][1]+G-x[r][0]):Math.min(d,e[r][0]-G-x[r][1]);shift(m,d);for(const r in x)x[r]=[x[r][0]+d,x[r][1]+d];inc(e,x);us.push(m)}));
   return{e,mv,cs,us}};
  const A=sJ?ped(jim):null,B=sR?ped(rob):null;
