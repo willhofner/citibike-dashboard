@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<title>Hofner Sanders family tree</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:light-dark(#14533b,#0a261b);--ink:#0f2a1e;--pale:#eaf6dc;--glass:light-dark(#0d3d2bf2,#071b13f2);--line:#ffffff26;--S:#ff9a85;--H:#86cdf5;--W:#ffd25e;--R:#c9a9ff}
+:root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--pale);font:500 16px/1.4 "Familjen Grotesk",system-ui,sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><style>@media(max-width:760px){#bar{flex-wrap:nowrap!important;overflow-x:auto;left:0!important;right:0;max-width:none!important;padding:4px 12px;scrollbar-width:none}#bar>*{flex:none;white-space:nowrap}#bar::-webkit-scrollbar{display:none}}</style>
+</head><body>
+<style>
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab;overflow:hidden;user-select:none;-webkit-user-select:none}
+#stage.drag{cursor:grabbing}#sky{position:absolute;inset:0;width:100%;height:100%}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#world svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+#world path{fill:none;stroke-linecap:round;transition:opacity .25s}
+.p{position:absolute;left:0;top:0;width:132px;height:var(--h,114px);padding:4px 8px;border:0;color:var(--ink);background:var(--f);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 5px 0 #0003,0 14px 26px #0003,inset 0 2px 0 #ffffff70}
+.p b{font-size:22px;font-weight:700;letter-spacing:-.01em}.p span{font-size:17px;margin-top:2px}
+#world.nonee .nee,#world.noyr .yr{display:none}.p em{font-size:15px;line-height:17px;font-style:normal;margin-top:2px;opacity:.82}
+.one{border-radius:34px 8px 34px 8px}.l{border-radius:34px 0 0 8px}.r{border-radius:0 8px 34px 0;border-left:2px solid #0f2a1e55}.m{border-radius:0;border-left:2px solid #0f2a1e55}
+.p.gap{background:#ffffff0d;color:var(--pale);box-shadow:inset 0 0 0 2px #ffffff66}
+.p.imm::after{content:'';position:absolute;inset:4px;border:3px solid #8a4b00;border-radius:inherit;pointer-events:none}
+.p:hover{filter:brightness(1.08)}
+.p.you{box-shadow:0 0 0 5px var(--bg),0 0 0 9px #fff,0 16px 40px #0007}
+.p.sel{box-shadow:0 0 0 4px #fff,0 16px 40px #0008;z-index:3}
+.lit .p:not(.on){opacity:.24!important}.lit path:not(.on):not(.halo){opacity:.16!important}
+.t{position:absolute;left:-23px;top:-23px;width:46px;height:46px;padding:0;border:0;background:none;z-index:4}
+.t u{display:grid;place-items:center;width:32px;height:32px;margin:7px;border-radius:50%;background:#fff;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;box-shadow:0 3px 10px #0006;transition:scale .2s}
+.t:hover u{scale:1.18}.t.open u{background:var(--bg);color:#fff;box-shadow:0 0 0 2px #fff}
+.lit .t{opacity:.4}
+#gens span{position:absolute;left:0;padding:7px 14px 7px 16px;background:var(--glass);border-radius:0 18px 18px 0;font-size:14px;pointer-events:none;white-space:nowrap;transition:opacity .2s}
+</style>
+<div id="stage"><canvas id="sky"></canvas><div id="world"><svg aria-hidden="true"><defs id="defs"></defs><g id="gE"></g></svg></div><div id="gens"></div></div>
+<style>
+header{position:fixed;left:20px;top:18px;right:20px;display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;pointer-events:none}
+header>*{pointer-events:auto}
+h1{margin:0;font-size:34px;line-height:1.05;letter-spacing:-.02em;pointer-events:none;text-shadow:0 2px 14px var(--bg)}
+#fam{display:flex;gap:6px;flex-wrap:wrap}
+#fam button{border:0;border-radius:18px 5px 18px 5px;height:44px;padding:0 16px;color:var(--ink);font-weight:700}
+#find{position:relative;margin-left:auto;width:250px}
+#q{width:100%;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--glass);padding:0 18px}
+#q::placeholder{color:#eaf6dcb0}
+#hits{position:absolute;top:50px;left:0;right:0;background:var(--glass);border-radius:16px;overflow:auto;max-height:50vh;z-index:9}
+#hits button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 18px;min-height:44px}
+#hits button:hover,#hits button.cur{background:#ffffff22}#hits small{display:block;font-size:13px;opacity:.75}
+</style>
+<style>.ft{display:flex;gap:2px;padding:4px;border-radius:26px;background:#071b13f2;border:1px solid #ffffff26;pointer-events:auto;width:max-content}.ft a{display:grid;place-items:center;height:44px;padding:0 16px;border-radius:22px;color:#eaf6dc;text-decoration:none;font-weight:700;font-size:16px}.ft a:hover{background:#ffffff22}.ft a[aria-current]{background:#eaf6dc;color:#0f2a1e}@media(max-width:760px){.ft a{padding:0 12px;font-size:15px}}
+@media(min-width:761px){h1{font-size:28px}header{top:14px}#find{width:210px}}</style>
+<header><h1>Hofner Sanders family tree</h1><nav class="ft" aria-label="Family tree sections"><a href="/">Home</a><a href="/familytree/" aria-current="page">Tree</a><a href="/familytree/map/">Map</a><a href="/familytree/sources/">Sources</a></nav><div id="fam"></div>
+<div id="find"><input id="q" type="search" autocomplete="off" placeholder="Find someone" aria-label="Find someone"><div id="hits"></div></div></header>
+<style>
+#bar{position:fixed;left:20px;bottom:20px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 300px)}
+#bar button,#card .act{height:44px;min-width:44px;padding:0 13px;border-radius:22px;border:1px solid var(--line);background:var(--glass)}
+#bar button:hover,#card .act:hover{background:#fff;color:var(--ink)}
+#bar button[aria-pressed]::before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;box-shadow:inset 0 0 0 2px currentColor}#bar button[aria-pressed=true]::before{background:currentColor}#bar .z{font-size:22px;padding:0}#key i{display:inline-block;width:16px;height:12px;border-radius:5px 2px 5px 2px;background:#b4beb8}#key .im{border:3px solid #8a4b00}#key{align-self:center;padding:11px 14px;border-radius:22px;background:var(--glass);font-size:15px}
+#map{position:fixed;right:20px;bottom:20px;width:240px;height:74px;border-radius:14px;background:var(--glass);border:1px solid var(--line);cursor:pointer;touch-action:none}
+#card{position:fixed;right:20px;top:84px;width:320px;max-height:calc(100dvh - 190px);overflow:auto;background:var(--pale);color:var(--ink);border-radius:44px 10px 44px 10px;box-shadow:0 24px 70px #0008}
+#card[hidden]{display:none}
+#card .top{padding:26px 24px 18px;background:var(--f)}
+#card h2{margin:0;font-size:32px;line-height:1.05;letter-spacing:-.02em;padding-right:36px}
+#card .rel{margin:8px 0 0;font-size:17px;font-weight:700;line-height:1.25}
+#card .in{padding:14px 24px 26px}#card h3{font-size:14px;margin:14px 0 6px;opacity:.75}
+#card .c{border:0;border-radius:14px 4px 14px 4px;padding:9px 13px;min-height:44px;margin:0 5px 5px 0;background:#0f2a1e17;text-align:left}
+#card .who{padding:12px 0;border-bottom:1px solid #0f2a1e2b}#card .who:last-child{border:0}#card .who a{display:block;color:inherit;font-weight:700;padding:10px 0 2px}#card .who b{display:block;font-size:21px;line-height:1.2}#card .c:hover{background:var(--ink);color:#fff}#card p{margin:10px 0 0}
+#card .facts{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:4px 0 14px}#card dt{font-weight:700}#card dd{margin:0}#card dd span{display:block;font-size:15px;opacity:.8}
+#card .act{display:block;margin-top:14px;background:var(--ink);color:#fff}
+#x{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;background:none;font-size:26px}
+@media(max-width:760px){header{left:12px;right:12px;top:12px;gap:8px}h1{font-size:23px;width:100%}#find{width:100%;margin:0}#fam button{height:40px;padding:0 12px;font-size:15px}
+#bar{left:12px;bottom:12px;max-width:calc(100% - 24px)}#bar button{padding:0 13px}#bar .z{padding:0}#map,#gens{display:none}#card{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:48dvh;z-index:8}#card .top{padding:18px 20px 14px}#card h2{font-size:26px}}
+</style>
+<div id="bar"><button class="z" id="zi" aria-label="Zoom in">+</button><button class="z" id="zo" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="home">Find me</button><button id="all">Open everyone</button><button id="ger">Back to Europe</button><button id="line">Direct line only</button><button id="nee" aria-pressed="true">Maiden names</button><button id="yrs" aria-pressed="true">Years</button><button id="noted">Noteworthy</button><button id="miss">Names to find</button><button hidden id="srcb">Sources</button><span id="key">† has died &nbsp; <i></i> Gray: not confirmed yet &nbsp; <i class="im"></i> Brown outline: came from Europe</span></div>
+<canvas id="map" aria-label="Overview map"></canvas>
+<aside id="card" hidden aria-live="polite"></aside>
+<script>{
+const $=i=>document.getElementById(i),W=132,G=18,FG=44,Y=[];let H=74;
+// each detail that's switched on adds a line, so boxes grow and the rows move apart to match
+const tall=n=>{H=74+n*20;[-1000,-800,-600,-400,-200,0,282,498,690].forEach((y,i)=>Y[i-5]=y+(i-5)*n*20)};tall(2);
+const HEX={S:'#ff9a85',H:'#86cdf5',W:'#ffd25e',R:'#c9a9ff'},FN={S:'Smith',H:'Hofner',W:'Winner',R:'Sanders'};
+// ---------- people ----------
+// p(first, last, gender, extra). A "?" on a last name = spelling to confirm. gap = names still needed.
+const GRAY='#b4beb8',P=[],U=[];
+const p=(f,l,g,o)=>{const q={f,l:l||'',g,id:P.length,o:0,...o};P.push(q);return q};
+const u=(ps,kids=[],o={})=>{const n={ps,kids,main:0,seam:ps.length>1?0:null,x:0,id:ps.map(q=>q.f+q.l).join('+'),...o};while(U.some(m=>m.id===n.id))n.id+='*';U.push(n);ps.forEach((q,i)=>{q.u=n;q.i=i});kids.forEach(k=>k.ps[k.main].pu=n);return n};
+const gap=(f,n,l)=>u([p(f,l,'',{gap:1,n})]);
+const one=(f,l,g,k)=>u([p(f,l,g)],k),two=(a,b,k,o)=>u([a,b],k,o);
+const set=(l,s)=>s.split(' ').map(x=>{const[f,g]=x.split(':');return one(f,l,g)});
+const smith=[u([p('Ginny','','f',{nee:'Smith'})]),one('Tommy','Smith','m'),
+ one('Ruthie','Cohen','f',[one('Matt','Cohen?','m'),one('Josh','Cohen?','m'),one('Jacob','Cohen?','m')]),
+ two(p('Susie','Gleason','f'),p('John','Gleason','m'),[gap('4 kids',4,'Gleason')]),
+ two(p('Terry','Jones','f'),p('Husband','Jones','m',{gap:1,n:1}),[one('Nate','Jones','m'),one('Miriam','Jones','f'),one('Anna Kate','Jones','f')])];
+const hof=[two(p('Judy','Smith','f'),p('Dick','Smith','m'),[one('Kevin','Smith','m'),one('Keith','Smith','m')]),
+ two(p('Tim','Hofner','m'),p('Chris','Hofner',''),[one('Missy','Hofner','f'),two(p('Mike','Hofner','m'),p('Molly','Hofner','f')),one('Megan','Hofner','f'),one('Matt','Hofner','m',[gap('Kids',0,'Hofner')])]),
+ u([p('Mary','','f',{nee:'Hofner'})],[one('Jessica','','f',[gap('Kids')]),one('Jimmy','','m',[gap('1 child',1)]),two(p('Samantha','','f'),p('Mike','','m'),[gap('2 kids',2)])])];
+const viv=two(p('Vivian','Schmitt','f',{ob:2}),p('David','Schmitt','m',{ob:2,dead:1}));
+const win=[two(p('Ginny','Thobe','f',{real:'Virginia',ob:2,note:'Born August 9, 1930, in Fort Loramie. Married Whitey on June 1, 1950. Died August 30, 2016.'}),p('Harold','Thobe','m',{aka:'Whitey',ob:2,note:'Died November 2, 1996. His mom was named Tilly. Fun fact: he was one of 13 kids.'}),[viv,two(p('Cindy','Grapner','f',{ob:2}),p('Randy','Grapner','m',{ob:2})),one('Michael','Thobe','m'),
+  two(p('Terence','Thobe','m',{aka:'Terry',ob:2}),p('Sue','Thobe','f',{ob:2})),two(p('Patrick','Thobe','m',{aka:'PJ',ob:2}),p('Carla','Thobe','f',{ob:2})),
+  two(p('Joyce','Hierholzer','f',{ob:2}),p('Pete','Hierholzer','m',{ob:2})),two(p('Glenn','Thobe','m',{ob:2}),p('Ann','Thobe','f',{ob:2})),
+  two(p('Gregory','Thobe','m',{aka:'Gregg',ob:2}),p('Lisa','Thobe','f',{ob:2})),one('Christopher','Thobe','m')]),
+ two(p('Orville','Winner','m'),p('Esther','Winner','f'),[one('Alan','Winner','m'),gap('5 more',5,'Winner')]),
+ two(p('Joanne','Tragesser','f',{note:'Fun fact: she joined the convent, then left and married Kenny.'}),p('Kenny','Tragesser','m'),[gap('4 kids',4,'Tragesser')]),
+ two(p('Rosemary','Wood','f'),p('Joe','Wood','m'),[one('John','Wood','m'),gap('5 more',5,'Wood')]),
+ two(p('Jerome','Winner','m',{aka:'Jerry',tag:'“Jerry”'}),p('Marilyn','Winner','f'),[gap('3 girls, 3 boys',6,'Winner')]),
+ u([p('Joe','Dorsten','m'),p('Carol','Morgan','f'),p('Sam','Morgan','m')],[one('John','Dorsten','m'),one('Mike','Dorsten','m'),one('Scotty','Dorsten','m')],{main:1,seam:0})];
+win[1].kids[0].ps[0].note='Still to confirm that Alan is one of Orville and Esther’s sons.';
+const dav=two(p('Dave','Ruhenkamp','m'),p('Lisa','Ruhenkamp','f'));
+const sand=[two(p('Pat','Ruhenkamp','f'),p('Don','Ruhenkamp','m',{ob:1,note:'Born November 11, 1933, in Fort Loramie. Married Pat on June 28, 1958. Died February 24, 2022.'}),[u([p('Chuck','Ruhenkamp','m',{ob:1,note:'His full name was Carl. He was the oldest son.'})]),
+  two(p('Anne','Barhorst','f',{ob:1}),p('Phil','Barhorst','m',{ob:1})),dav,
+  two(p('Jeff','Ruhenkamp','m',{ob:1}),p('Dianne','Ruhenkamp','f',{ob:1})),
+  two(p('Kaye','Sholtis','f',{ob:1}),p('George','Sholtis','m',{ob:1})),
+  two(p('Greg','Ruhenkamp','m',{ob:1}),p('Jenny','Ruhenkamp','f',{ob:1})),
+  two(p('Donna','Olberding','f',{ob:1}),p('Chris','Olberding','m',{ob:1,aka:'Otis'})),
+  two(p('Gayle','Westerheide','f',{ob:1}),p('Brian','Westerheide','m',{ob:1}))]),one('Carl','Sanders','m'),two(p('Jeanne','Mescher','f',{ob:1}),p('Dan','Mescher','m'),[one('Brad','Mescher','m'),one('Stacy','Mescher','f')])];
+const both='The tree reaches this couple from two sides: Allie through Ginny Thobe and Nate through Pat Ruhenkamp.';
+const an=two(p('Nate','Ruhenkamp','m',{note:both}),p('Allie','Ruhenkamp','f',{note:both})),mo=gap('2 more',2,'Ruhenkamp');
+an.ps[1].pu=viv;an.ps[0].pu=dav;mo.ps[0].pu=dav;
+const jay=two(p('Jay','Hofner','m'),p('Kelly','Hofner','f'),[...set('Hofner','Maggie:f Allie:f Kate:f Max:m Reagan:')]);
+const amy=two(p('Amy','Hofner','f'),p('Amy','Hayden','f'));
+const will=one('Will','Hofner','m');will.d=1;
+const me=two(p('Andy','Hofner','m'),p('Steph','Hofner','f',{nee:'Sanders'}),[two(p('Emily','Edwards','f'),p('Kenny','Edwards','m')),one('Sara','Hofner','f'),will],{d:1});
+const mat=two(p('Matt','Sanders','m'),p('Beth','Sanders','f'));
+const dv=two(p('Dave','Sanders','m'),p('Deidre','Sanders','f'),set('Sanders','Elliot: Heidi:f Henry:m'));
+const jn=two(p('John','Sanders','m'),p('Janie','Sanders','f'),set('Sanders','Freddie: Tommy:m Frankie:'));
+const jim=two(p('Jim','Hofner','m'),p('Marcy','Hofner','f',{nee:'Smith'}),[me,amy,jay],{d:1});
+const rob=two(p('Robert','Sanders','m',{aka:'Papa'}),p('Marlene','Sanders','f',{nee:'Winner',aka:'Oma'}));
+rob.kids=[mat,dv,jn];rob.kids.forEach(k=>k.ps[0].pu=rob);me.ps[1].pu=rob;
+const gg=(a,b,us,dp,fam)=>{const n=u([a,b],us,{gg:fam});dp.pu=n;n.dp=dp;return n};
+const gS=gg(p('Mr.','Smith','m',{nf:1}),p('Mrs.','Smith','f',{nf:1}),smith,jim.ps[1],'S'),gH=gg(p('Emery','Hofner','m'),p('Bernice','Hofner','f'),hof,jim.ps[0],'H'),
+ gW=gg(p('Aloysius','Winner','m',{aka:'Al'}),p('Hilda','Winner','f',{nee:'Albers',ob:2}),win,rob.ps[1],'W'),gR=gg(p('Henry','Sanders','m'),p('Emma','Sanders','f',{ob:1}),sand,rob.ps[0],'R');
+// birth order, oldest first
+const after=(g,i)=>[...g.kids.slice(0,i).map(k=>k.ps[k.main]),g.dp,...g.kids.slice(i).map(k=>k.ps[k.main])];
+U.forEach(n=>n.kids.forEach((k,i)=>k.ps[k.main].ord=i));rob.kids.forEach((k,i)=>k.ps[0].ord=i+1);me.ps[1].ord=0;
+[[gS,1],[gH,1],[gW,5],[gR,2]].forEach(([g,i])=>after(g,i).forEach((q,j)=>q.ord=j));mo.ps[0].ord=0;an.ps[0].ord=1;
+// godparents
+me.ps[1].god=[win[1].ps[0],sand[0].ps[0]];
+// where families lived
+[...win[0].ps,...win[0].kids.map(k=>k.ps[0])].forEach(q=>q.lived='The Thobes lived in Maria Stein, Ohio.');
+// Hilda's side, one generation further up
+const hN='On Marlene’s list, and named in Hilda’s parents’ newspaper obituaries as one of their kids.',mN='On Marlene’s list, but not among Hilda’s siblings in either parent’s obituary. Still to confirm.',HIL=gW.ps[1];
+// gray = found in records or unsure, not confirmed by the family yet
+const G_={gray:1},D_={gray:1,dead:1};
+const hil=u([p('Bernard','Albers','m',{...D_,ob:3,note:'Born February 4, 1873. Died May 22, 1937. A farmer near Fort Loramie. Married Catherine on November 23, 1898.'}),p('Catherine','Albers','f',{...D_,ob:4,aka:'Katie',nee:'Hartings',note:'Born December 30, 1876, in Mercer County, Ohio. Died in September 1941.'})],
+ [[p('Josephine','Eilerman','f',{...D_,ob:4,note:'1899 to 1990. Named as Hilda’s sister in their mom’s obituary. Marlene’s list has a Josephine, who could be this one or Josephine Ruhenkamp.'}),p('William','Eilerman','m',{...G_,ob:3})],
+  [p('Frank','Albers','m',{dead:1,ob:4,note:hN+' 1902 to 1946.'})],
+  [p('Agatha','Schmitmeyer','f',{dead:1,ob:4,note:hN+' 1905 to 1988.'}),p('Ben','Schmitmeyer','m',{...G_,ob:3})],
+  [p('Henrietta','Albers','f',{dead:1,ob:4,aka:'Hattie',note:hN+' 1910 to 1982.'})],
+  [p('Pauline','Poeppelman','f',{ob:3,note:hN+' Birth order isn’t known.'}),p('Herman','Poeppelman','m',{ob:3})],
+  [p('Matilda','Albers','f',{...G_,aka:'Tilly',note:mN}),p('Frank','Albers','m',G_)]].map(a=>u(a)),{hg:'W'});
+HIL.pu=hil;HIL.ord=2.5;HIL.ob=4;HIL.note='Born in 1908, died in 1982. Married Aloysius on October 29, 1929, in Egypt, Ohio.';
+// Aloysius's side
+const jo=two(p('Josephine','Ruhenkamp','f',{nee:'Winner',ob:1,note:'Don’s mother. She was born a Winner, but how she connects to the other Winners isn’t known yet.'}),p('Clem','Ruhenkamp','m',{ob:1})),
+ alo=u([p('Charles','Winner','m',{...D_,ob:5,real:'Charles Henry Winner',note:'Born December 2, 1857, in Egypt, Ohio. Died there November 30, 1936. Married Catherine on February 13, 1884. He and three of his brothers married four Bruns sisters.'}),p('Catherine','Winner','f',{...D_,ob:5,nee:'Bruns',note:'Born August 26, 1864, in Egypt, Ohio. Died there August 22, 1930.'})],[[p('Anton','Winner','m',{...D_,ob:5,yr:'1885–1920',note:'The oldest of the six.'})],
+  [p('Catherine','Winner','f',{...D_,ob:16,yr:'1889–1894',real:'Catherine Bernadine',aka:'Dina',note:'Born May 22, 1889. Died March 11, 1894, when she was four.'})],
+  [p('Anna','Poeppelman','f',{...D_,ob:15,yr:'1892–1968',real:'Anna Catherine',note:'Died July 18, 1968, in Osgood, Ohio. One MyHeritage listing has her as Anna Preschel instead.'}),p('Frank','Poeppelman','m',{...D_,ob:15,real:'Frank Clemens'})],
+  [p('John','Winner','m',{...D_,ob:5,yr:'1895–1965',real:'John Henry',note:'One MyHeritage listing calls him Aloysius’s twin, but Find a Grave has him born eight years earlier.'})],
+  [p('Emma','Poeppelman','f',{...D_,ob:15,yr:'1899–1933',real:'Emma Jeanetta',note:'Born November 25, 1899. Died January 4, 1933.'}),p('William','Poeppelman','m',{...D_,ob:15,yr:'1896–1944',real:'William Clemens'})]].map(a=>u(a)),{hg:'W'}),ALO=gW.ps[0],DON=sand[0].ps[1];
+const EMM=gR.ps[1],HEN=gR.ps[0],sG=(a,b)=>u(b?[p(...a),p(...b)]:[p(...a)]),
+ hen=u([p('Fred','Sanders','m',{...D_,ob:20,real:'Friedrich Herman',note:'His parents, and when the Sanders family came over, are still to find. A Fort Loramie list says the town’s Sanders came from Schwagstorf and Alfhausen, Germany, but doesn’t say how it knows.'}),p('Mary','Sanders','f',{...D_,ob:20,nee:'Sommer',real:'Mary Gertrude'})],[
+  sG(['Ted','Sanders','m',{...D_,ob:20,real:'Theodore',note:'Two Sanders brothers married two Boerger sisters: Ted married Helen, and Henry married Emma.'}],['Helen','Sanders','f',{...D_,ob:19,nee:'Boerger',note:'Emma’s older sister.'}]),
+  sG(['Lawrence','Sanders','m',{...D_,ob:20}],['Bernadette','Sanders','f',{...D_,ob:20,nee:'Enneking'}]),
+  sG(['Agnes','Quinter','f',{...D_,ob:20}],['Rudolph','Quinter','m',{...D_,ob:20}]),
+  sG(['Leona','Mescher','f',{...D_,ob:20}],['Albert','Mescher','m',{...D_,ob:20}]),
+  sG(['Joseph','Sanders','m',{...D_,ob:20,note:'Birth order isn’t known.'}],['Ann Rita','Sanders','f',{...D_,ob:20}])],{hg:'R',bus:58}),
+ boe=u([p('Henry','Boerger','m',{...D_,ob:19,real:'Henry Christopher',yr:'1878–1966'}),p('Catherine','Boerger','f',{...D_,ob:21,aka:'Katie',nee:'Eilerman',yr:'1887–1960'})],[
+  sG(['Frances','Rethman','f',{...D_,ob:19,note:'Her last name is also spelled Riethman.'}],['Karl','Rethman','m',{...G_,ob:19}]),
+  sG(['Edward','Boerger','m',{...D_,ob:19}]),
+  sG(['Esther','Henschen','f',{...D_,ob:19}],['Curt','Henschen','m',{...G_,ob:19}]),
+  sG(['George','Boerger','m',{...D_,ob:19,real:'George William'}],['Dorothy','Boerger','f',{...G_,ob:19,nee:'Kalkhoff'}])],{hg:'R',bus:36});HEN.pu=hen;HEN.ord=1.5;
+// Jim's side: Emery's and Bernice's parents
+const EME=gH.ps[0],BER=gH.ps[1],Hx='Named in the obituaries of his or her sisters.',
+ lou=u([p('Louis','Hofner','m',{...D_,ob:24,note:'Probably the Louis Hofner in a list of Burgenland-area immigrants, born in Nagycenk, Hungary, and buried in St. Joseph Cemetery in Aurora. The list doesn’t name his wife or kids, so it isn’t certain yet.'}),p('Rose','Hofner','f',{...D_,ob:24,nee:'Filatz',note:'Probably the Rosalia listed right after Louis, from the same village and buried in the same cemetery. Her maiden name also shows up as Filak and Filacz.'})],[
+  sG(['John','Hofner','m',{...D_,ob:25}]),sG(['Louis Jr.','Hofner','m',{...D_,ob:24}]),
+  sG(['Mary','Hart','f',{...D_,ob:24,note:'Printed as “Mart” in her sisters’ obituaries. Birth order isn’t known.'}]),
+  sG(['Margaret','Kapolnoky','f',{...D_,ob:24,note:'Birth order isn’t known.'}]),
+  sG(['Rose','Comer','f',{...D_,ob:26}],['Melvin','Comer','m',{...G_,ob:26}]),
+  sG(['Helen','Fatten','f',{...D_,ob:24}],['Robert','Fatten','m',{...D_,ob:24}])],{hg:'H',bus:100}),
+ kar=u([p('Peter','Kartheiser','m',{...D_,ob:27,note:'His parents are still to find. Six Kartheiser brothers from Ermsdorf, Luxembourg, came over around the 1860s, and most settled in Aurora. He may be from that family.'}),p('Alma','Kartheiser','f',{...D_,ob:27,nee:'Schelling',note:'Her parents are still to find.'})],[
+  sG(['Raymond','Kartheiser','m',{...D_,ob:27,aka:'Bud'}])],{hg:'H',bus:80});EME.pu=lou;EME.ord=9;BER.pu=kar;BER.ord=-1;BER.dead=1;hen.kids[0].ps[1].pu=boe;hen.kids[0].ps[1].ord=-1;EMM.pu=boe;EMM.ord=-.5;
+ALO.pu=alo;ALO.ord=9;DON.pu=jo;ALO.ob=5;ALO.note='Born February 17, 1903, in Egypt, Ohio. Died September 28, 1981.';
+// further back, up to the people who left Germany
+const UP=[],cp=(a,b,to,far,k,bus)=>{const n=u([p(a[0],a[1],'m',{...D_,...a[2]}),p(b[0],b[1],'f',{...D_,...b[2]})],k||[],{hg:far===hen||far===boe?'R':'W',far,bus});to.pu=n;UP.push(n);return n};
+const bk=u([p('Bucky','Albers','m',{...G_,real:'John',ob:7})]),
+ jjr=u([p('John Jr.','Albers','m',{...D_,ob:6,note:'1909 to 1992. Hilda’s first cousin.'}),p('Victoria','Albers','f',{...D_,ob:7,nee:'Borchers',note:'Born February 5, 1914, in Fort Loramie. Married John on October 23, 1937. Died December 26, 2007.'})],[bk]),
+ jsr=u([p('John Sr.','Albers','m',{...D_,ob:6,note:'Bernard’s older brother. Born June 1, 1870. Died September 15, 1938. Opened a hardware and building supply store in Fort Loramie in 1910.'})],[jjr]);
+const A2=cp(['Johann','Winner',{ob:8,real:'Johann Bernard Anton Winner',aka:'Anton',tag:'“Anton”',note:'An immigrant. Born October 8, 1833, in Neuenkirchen, near Vörden, Germany, and baptized there two days later. Brought over as a small child. He farmed near Egypt, Ohio, and died in 1919.'}],['Carolina','Winner',{ob:8,nee:'Hoyng',real:'Carolina Rebecca',note:'Born July 18, 1838, in Egypt, Ohio. Married Anton on October 28, 1856. Died January 15, 1909.'}],alo.ps[0],alo,0,88),
+ B2=cp(['Herman','Bruns',{ob:9,note:'Born in Minster, Ohio. Records disagree on the date, 1839 or 1840. Died January 12, 1913.'}],['Mary','Bruns',{ob:9,nee:'Kuether',real:'Maria Anna',note:'Born May 13, 1845, in Egypt, Ohio. Married Herman on October 15, 1863. Died November 28, 1924.'}],alo.ps[1],alo,0,42),
+ C2=cp(['Herman','Albers',{ob:10,real:'Herman Henry Albers',note:'An immigrant. Born January 17, 1831, in Germany. Died September 18, 1884.'}],['Josephine','Albers',{ob:10,nee:'Enneking',note:'Born in Minster, Ohio, in 1843. Married Herman on November 8, 1859. Died in 1924.'}],hil.ps[0],hil,[jsr],42),
+ D2=cp(['Peter','Hartings',{ob:4,note:'1845 to 1917. Where he was born, and who his parents were, still to find.'}],['Josephine','Hartings',{ob:4,nee:'Holdheide',note:'1845 to 1892. Where she was born, and who her parents were, still to find.'}],hil.ps[1],hil,0,88);
+hil.ps[0].ord=1;
+const T3=[cp(['Franz','Winner',{ob:16,real:'Johann Franz Christian',note:'An immigrant. Born November 4, 1804, in Neuenkirchen, Germany. Married Catherine there on May 16, 1829. A German emigration list has a Franz Winner leaving in 1834 with his wife and 3 kids. He died in Egypt, Ohio, in December 1835, soon after they arrived.'}],['Catherine','Winner',{ob:16,nee:'Huesmann',real:'Maria Catherina',note:'An immigrant. Born August 26, 1808, in Neuenkirchen, Germany. After Franz died she married Johann Heinrich Rolfes, on July 5, 1836. Died in Egypt, Ohio, on October 13, 1877.'}],A2.ps[0],alo),
+ cp(['Carl','Hoyng',{ob:16,real:'Carl Heinrich',note:'An immigrant. Born March 19, 1802, in Lohne, Germany. He sailed from Bremen on June 28, 1834, on the ship Everhard with his wife and their son Clemens. Died May 9, 1883, in Egypt, Ohio. Also spelled Hoying.'}],['Margaretha','Hoyng',{ob:16,nee:'Langeland',real:'Maria Margaretha Lucia',note:'An immigrant. Born December 25, 1800, in Telbrake, Germany. Married Carl on February 17, 1829. Sailed on the Everhard in 1834. Died August 13, 1851. One family tree gives her maiden name as Seelhorst.'}],A2.ps[1],alo),
+ cp(['Joseph','Bruns',{ob:9,real:'Joseph Heinrich Johann',note:'An immigrant. Born in Oldenburg, Germany, in 1805. He got land in Stallostown, now Minster, in 1833. Died in 1878.'}],['Antonetta','Bruns',{ob:9,nee:'Schunck',real:'Maria Antonetta',note:'An immigrant. 1805 to 1887. Born in Germany.'}],B2.ps[0],alo),
+ cp(['Joseph','Kuether',{ob:16,real:'Johann Joseph',note:'An immigrant. Born January 1, 1813, in Garrel, Germany. Married Elisabeth in Germany about 1844. Died April 15, 1857, in Egypt, Ohio.'}],['Elisabeth','Kuether',{ob:16,nee:'Drees',real:'Maria Elisabeth',note:'An immigrant. Born October 17, 1809, in Garrel, Germany. Died May 23, 1863, in Egypt, Ohio.'}],B2.ps[1],alo),
+ cp(['John','Albers',{ob:13,real:'Johann Bernard Albers',note:'An immigrant. Born May 4, 1793, in Oldenburg, Germany. Died December 27, 1856, in Egypt, Ohio. One ship list has a Johann Albers going from Bremen to Baltimore on the Jupiter in 1822, but his kids were still being born in Germany in 1831. A daughter was born in Ohio in 1835, so they probably came between those years.'}],['Anna','Albers',{ob:13,real:'Anna Maria',nee:'Rohenkohl',note:'An immigrant. Born November 11, 1801, in Bakum, Oldenburg, Germany. Died September 15, 1840, in Ohio.'}],C2.ps[0],hil),
+ cp(['Bernard','Enneking',{ob:10,note:'In Minster, Ohio, by 1843. Probably an immigrant, but still to confirm.'}],['Mary','Enneking',{ob:10,nee:'Busse',note:'Probably an immigrant, but still to confirm.'}],C2.ps[1],hil)];
+const GE='Stayed in Germany.',T4=[cp(['Bernard','Winner',{ob:16,nee:'Stickfort',real:'Johann Bernard Joseph',yr:'1768–1842',note:'Born March 20, 1768. He was born a Stickfort. After he married Elisabeth Winner in 1793, their kids were baptized as Winners, so the Winner name comes from her. His own records say “Winner or Stickfort.” '+GE}],['Elisabeth','Winner',{ob:16,nee:'Winner',real:'Anna Maria Elisabeth',yr:'1769–1829',note:'The Winner name comes down through her. Married Bernard on February 5, 1793, in Neuenkirchen. '+GE}],T3[0].ps[0],alo),
+ cp(['Friedrich','Huesmann',{ob:16,nee:'Middendorf',real:'Johann Friedrich',note:'WikiTree has his birth name as Middendorf, with Huesmann as a second last name.'}],['Adelheid','Huesmann',{ob:16,nee:'Langenkamp',real:'Maria Adelheide Henrietta'}],T3[0].ps[1],alo),
+ cp(['Bernard','Hoyng',{ob:16,real:'Bernard Heinrich',yr:'1766–1835',note:'From Lohne, Germany. Married Dominica on September 29, 1786.'}],['Dominica','Hoyng',{ob:16,nee:'Stukenborg',real:'Nicolina Dominica',yr:'1765–1822',note:'Born December 26, 1765, in Telbrake. Died November 11, 1822, in Lohne. '+GE}],T3[1].ps[0],alo),
+ cp(['Gerhard','Kuether',{ob:16,real:'Gerhard Heinrich'}],['Elisabeth','Kuether',{ob:16,nee:'Schürmann',real:'Marie Elisabeth'}],T3[3].ps[0],alo),
+ cp(['Georg','Drees',{ob:16,real:'Johann George Albert'}],['Catharina','Drees',{ob:16,nee:'Abeln',real:'Maria Catharina'}],T3[3].ps[1],alo),
+ cp(['Heinrich','Haverbeck',{ob:17,real:'Johann Heinrich',note:'Listed on Geni as John Albers’s dad. The different last name hasn’t been explained yet.'}],['Catharina','Haverbeck',{ob:17,nee:'Janning',real:'Anna Maria Catharina'}],T3[4].ps[0],hil),
+ cp(['Friedrich','Rohenkohl',{ob:18,real:'Fridericus',note:'Married Catharina on January 11, 1791, in Bakum, Germany.'}],['Catharina','Rohenkohl',{ob:18,nee:'Bloemer',real:'Catharina Maria'}],T3[4].ps[1],hil)],
+ T5=[cp(['Johann','Stickfort',{ob:16,real:'Johannes Bernard'}],['Margaretha','Stickfort',{ob:16,nee:'Kröger',real:'Anna Margaretha'}],T4[0].ps[0],alo),
+ cp(['Johann','Winner',{ob:16,real:'Johan Henrich',note:'The furthest back the Winner name goes so far.'}],['Catharina','Winner',{ob:16,nee:'Holtheide',real:'Anna Catharina Maria'}],T4[0].ps[1],alo),
+ cp(['Theodor','Stukenborg',{ob:16,real:'Theodore Arnold'}],['Rebecca','Stukenborg',{ob:16,nee:'Bergmann',real:'Maria Rebecca Fransiska'}],T4[2].ps[1],alo)];
+const Sm=cp(['Heinrich','Sommer',{ob:18,real:'Johann Heinrich'}],['Anna','Sommer',{ob:18,nee:'Schilmoeller'}],hen.ps[1],hen,0,100),
+ HB=cp(['Henry','Boerger',{ob:23,unsure:1,note:'No record names Henry Boerger’s dad yet. He was probably this Henry or one of his brothers, Bernard or John. All three had the same parents, so the people above him hold if any of the three is right.'}],['Mrs.','Boerger',{unsure:1,note:'Her name is still to find.'}],boe.ps[0],boe,0,72),
+ FE=cp(['Frank','Eilerman',{ob:21,note:'Farmed 120 acres, two miles east of Fort Loramie. The 1913 county history lists his daughter Katie as the wife of Henry Boerger of McLean Township.'}],['Catherine','Eilerman',{ob:21,nee:'Holscher',note:'An only daughter. Her dad died in the 1849 cholera epidemic, when she was a baby or not yet born.'}],boe.ps[1],boe,0,42),
+ CB=cp(['Christopher','Boerger',{ob:23,real:'Johann Christopher Henrich',note:'Came from Germany in 1838. One family tree has him born on April 21, 1811, in Neuenkirchen instead.'}],['Gertrud','Boerger',{ob:23,nee:'Meyer',real:'Maria Gertrud',note:'Came from Germany before 1839. The Fort Loramie Historical Association has a photo of her.'}],HB.ps[0],boe),
+ GE_=cp(['George','Eilerman',{ob:22,real:'George Henry',note:'Came from Germany in 1839, to Cincinnati as a farmhand. He left without official permission.'}],['Tekla','Eilerman',{ob:18,nee:'Sprock',real:'Mary Tekla',note:'Her parents are still to find. Some family trees have her born in 1823.'}],FE.ps[0],boe),
+ BH=cp(['Bernard','Holscher',{ob:22,nee:'Haselhorst',real:'Joan Bernhard Heinrich',note:'Came from Germany in 1835. He and his wife died on the same day in the 1849 cholera epidemic. He’s almost certainly the B. H. Holscher the 1913 county history names as Catherine’s dad.'}],['Catharina','Holscher',{ob:22,nee:'Bensmann',real:'Catharina Elisabeth',note:'Came from Germany in 1842. She was 26 when she and her husband died on the same day.'}],FE.ps[1],boe),
+ JB=cp(['Johann','Boerger',{ob:23,real:'Johann Heinrich',note:'A tenant farmer in Damme. He had 12 kids. Another family tree has him born in 1775.'}],['Anna Maria','Boerger',{ob:28,nee:'Meier',note:'The church book calls her Anna Maria Meier. One database has her as Anna Maria Angela.'}],CB.ps[0],boe),
+ JM=cp(['Friedrich','Meyer',{ob:23,real:'Johann Friedrich',note:'A tenant farmer. Came to Ohio in 1837, when he was 58 or 59, with his wife, a son and the son’s family.'}],['Catharina','Meyer',{ob:23,nee:'Renneker',real:'Catharina Maria',note:'Came from Germany in 1837.'}],CB.ps[1],boe),
+ BS=cp(['Bernard','Eilerman',{ob:22,nee:'Sudhues',real:'Joan Bernard',note:'Born a Sudhues. He took the Eilermann name from his wife’s farm. Came from Germany in 1840, the year he died.'}],['Elisabeth','Eilerman',{ob:22,nee:'Eilermann',real:'Anna Maria Elisabeth',note:'Came from Germany in 1840.'}],GE_.ps[0],boe),
+ HH=cp(['Henrich','Holscher',{ob:22,nee:'Stapel',real:'Joan Henrich',note:'Born a Stapel. Came from Germany in 1835 and died that same year. He may have been Christina’s second husband, so he might not be Bernard’s dad.'}],['Christina','Holscher',{ob:22,nee:'Hölscher',real:'Anna Christina Elisabeth',note:'Came from Germany in 1835 and died that same year.'}],BH.ps[0],boe),
+ HM=cp(['Herman','Bensmann',{ob:22,real:'Herman Heinrich',note:'Came from Germany in 1842. Died in 1849, the year of the cholera epidemic.'}],['Maria','Bensmann',{ob:22,nee:'Bollman',real:'Maria Catharina',note:'Came from Germany in 1842. Died in 1849, the year of the cholera epidemic.'}],BH.ps[1],boe),
+ B5=cp(['Gerd','Boerger',{ob:28,real:'Gerd Henrich'}],['Margaretha','Boerger',{ob:28,nee:'Wöbkenberg',real:'Margaretha Maria',note:'The church book says she was from Neuenkirchen.'}],JB.ps[0],boe),
+ S5=cp(['Bernd','Sudhues',{ob:29,real:'Joan Bernd',note:'Spelled Suthues in the church book.'}],['Catharina','Sudhues',{ob:29,nee:'Roberman',real:'Maria Catharina'}],BS.ps[0],boe),
+ H5=cp(['Bernd','Hölscher',{ob:29}],['Catharina','Hölscher',{ob:29,nee:'Krümpeling',real:'Catharina Elisabeth',note:'Her maiden name is hard to read in the church book, so the spelling could be off.'}],HH.ps[1],boe),
+ M5=cp(['Hermann','Meyer',{ob:23,real:'Hermann Friedrich'}],['Anna','Meyer',{ob:23,nee:'Huesman',real:'Anna Maria'}],JM.ps[0],boe),
+ R5=cp(['Henrich','Renneker',{ob:23}],['Elisabeth','Renneker',{ob:23,nee:'Rehling',real:'Maria Elisabeth'}],JM.ps[1],boe);
+[...lou.ps,...CB.ps,GE_.ps[0],...BH.ps,...JM.ps,...BS.ps,...HH.ps,...HM.ps].forEach(q=>q.imm=1);
+[A2.ps[0],C2.ps[0],...T3.slice(0,5).flatMap(n=>n.ps)].forEach(q=>q.imm=1);
+P.forEach(q=>{if(q.l.endsWith('?')||q.unsure||/Still to confirm/.test(q.note||''))q.gray=1});
+// birth and death years, shown with the Years button
+[[win[0],'1930–2016','d. 1996'],[sand[0],'1936–2026','1933–2022'],[sand[1],'1937–c. 1946'],[gR,,'1912–2007'],[gH,'1914–1981','1917–2012'],[lou,'1882–1962','1892–1974'],[lou.kids[0],'1915–1987'],[lou.kids[4],'1918–2013'],[lou.kids[5],'1921–2009'],[hen,'1878–1960','1880–1965'],[hen.kids[0],'1907–1978','1909–2008'],[hen.kids[1],'1911–1964','1913–1953'],[hen.kids[2],'1915–2008','1915–2012'],[hen.kids[3],'1919–2015','d. 1983'],[boe.kids[0],'1914–2007'],[boe.kids[1],'1918–1985'],[boe.kids[2],'1922–2022'],[boe.kids[3],'1925–1995'],
+ [Sm,,'1847–1902'],[HB,'1843–1910'],[FE,'1847–1924'],[CB,'1811–1876','1816–1890'],[GE_,'1814–1896','1822–1901'],[BH,'1817–1849','1823–1849'],[JB,'1772–1844'],[JM,'b. 1778','b. 1782'],[BS,'1775–1840','1783–1849'],[HH,'1787–1835','1778–1835'],[HM,'1791–1849','1783–1849'],[M5,,'b. 1740'],[R5,'b. c. 1751','b. 1751'],[gW,'1903–1981','1908–1982'],[hil,'1873–1937','1876–1941'],[hil.kids[0],'1899–1990'],[hil.kids[1],'1902–1946'],[hil.kids[2],'1905–1988'],[hil.kids[3],'1910–1982'],
+ [alo,'1857–1936','1864–1930'],[jjr,'1909–1992','1914–2007'],[jsr,'1870–1938'],[A2,'1833–1919','1838–1909'],[B2,'c. 1840–1913','1845–1924'],[C2,'1831–1884','1843–1924'],[D2,'1845–1917','1845–1892'],
+ [T3[0],'1804–1835','1808–1877'],[T3[1],'1802–1883','1800–1851'],[T3[2],'1805–1878','1805–1887'],[T3[3],'1813–1857','1809–1863'],[T3[4],'1793–1856','1801–1840']].forEach(([n,...y])=>y.forEach((t,i)=>{if(t)n.ps[i].yr=t}));
+sand[1].ps[0].note='Born in 1937, two years before Robert. Died when he was 9 and Robert was 7.';
+sand[0].ps[0].note='Born March 6, 1936, in Fort Loramie. Married Don on June 28, 1958. Died in 2026.';
+// birth years from Will
+[[jim.ps[0],1943],[jim.ps[1],1945],[rob.ps[0],1939],[rob.ps[1],1941],[me.kids[1].ps[0],1996],[will.ps[0],1999],[me.kids[0].ps[0],1994],[me.ps[0],1966],[me.ps[1],1965],[mat.ps[1],1969],[dv.ps[1],1973],[amy.ps[0],1969],[mat.ps[0],1966],[dv.ps[0],1970],[jn.ps[0],1973]].forEach(([q,y])=>q.yr='b. '+y);
+// where and when: [person, born, birthplace, died, death place, extra note]; note undefined keeps the old one
+const EG='Egypt, Ohio',OB='Ostbevern, Germany',NK='Neuenkirchen, Germany',FL='Fort Loramie, Ohio',MC='McLean Township, by Fort Loramie, Ohio',sib=n=>alo.kids.find(k=>k.ps[0].f===n).ps;
+[[ALO,'February 17, 1903',EG,'September 28, 1981','St. Marys, Ohio',''],[HIL,'1908','','1982','',''],
+ [alo.ps[0],'December 2, 1857',EG,'November 30, 1936',EG,'He and three of his brothers married four Bruns sisters.'],[alo.ps[1],'August 26, 1864',EG,'August 22, 1930',EG,'One of four Bruns sisters who married four Winner brothers.'],
+ [hil.ps[0],'February 4, 1873','Ohio','May 22, 1937','','A farmer near Fort Loramie.'],[hil.ps[1],'December 30, 1876','St. Rose, Ohio','September 1941',MC,''],
+ [jsr.ps[0],'June 1, 1870',MC,'September 15, 1938','','Bernard’s older brother. Opened a hardware and building supply store in Fort Loramie in 1910.'],[jjr.ps[1],'February 5, 1914',FL,'December 26, 2007','',''],
+ [A2.ps[0],'October 8, 1833',NK,'June 19, 1919','Shelby County, Ohio','Came from Germany as a small child. Baptized in Neuenkirchen two days after he was born. He farmed near Egypt, Ohio, then moved in with his daughter in Fort Loramie in 1918.'],
+ [A2.ps[1],'July 17 or 18, 1838',EG,'January 15, 1909','','Her brother Clemens married Anton’s sister Bernadina on the same day she married Anton.'],
+ [B2.ps[0],'January 3, 1840','Minster, Ohio','January 12, 1913',MC,'Records disagree on his birth date. Some say 1839.'],[B2.ps[1],'May 13, 1845',MC,'November 28, 1924',EG,''],
+ [C2.ps[0],'January 17, 1831','Oldenburg region, Germany','September 18, 1884','Ohio','Came from Germany as a small child.'],[C2.ps[1],'1843','Minster, Ohio','1924','',''],
+ [D2.ps[0],'1845','Ohio','1917','','His parents are still to find.'],[D2.ps[1],'1845','Ohio','1892','','Her parents are still to find.'],
+ [T3[0].ps[0],'November 4, 1804',NK,'December 1835',EG,'Came from Germany with his wife and 3 kids. The Oldenburg emigrants database has him landing in Baltimore in the last three months of 1834. He died about a year later.'],
+ [T3[0].ps[1],'August 26, 1808',NK,'October 13, 1877',EG,'Came from Germany. After Franz died she married Johann Heinrich Rolfes, on July 5, 1836.'],
+ [T3[1].ps[0],'March 19, 1802','Lohne, Germany','May 9, 1883',EG,'Came from Germany on the ship Everhard with his wife and their son Clemens. It landed in Baltimore on September 16, 1834. His sister Rebecca, her husband Dominic Gudenkauf and their son were on board too. They settled on land his brother Gottfried had bought the year before. Also spelled Hoying.'],
+ [T3[1].ps[1],'December 25, 1800','Telbrake, near Oythe, Germany','August 13, 1851','Ohio','Came from Germany on the ship Everhard in 1834. One family tree gives her maiden name as Seelhorst.'],
+ [T3[2].ps[0],'1805','Oldenburg region, Germany','1878','','Came from Germany. He got land in Stallotown, now Minster, in 1833.'],[T3[2].ps[1],'1805','Germany','1887','','Came from Germany.'],
+ [T3[3].ps[0],'January 1, 1813','Garrel, Germany','April 15, 1857',EG,'Came from Germany around 1845.'],[T3[3].ps[1],'October 17, 1809','Garrel, Germany','May 23, 1863',EG,'Came from Germany around 1845.'],
+ [T3[4].ps[0],'May 4, 1793','Oythe, Germany','December 27, 1856',EG,'Came from Germany in 1833, according to the Oldenburg emigrants database, which matches his exact birth date. That database also gives him a second last name, Rottinghaus.'],
+ [T3[4].ps[1],'November 11, 1801','Bakum, Germany','September 15, 1840',EG,'Came from Germany.'],
+ [T4[0].ps[0],'March 20, 1768',NK,'December 21, 1842',NK,'He was born a Stickfort. After he married Elisabeth Winner, their kids were baptized as Winners, so the Winner name comes from her. One son’s record says “Winner or Stickfort.”'],
+ [T4[0].ps[1],'December 1769',NK,'February 13, 1829',NK,'The Winner name comes down through her.'],
+ [T4[2].ps[0],'1766','Lohne, Germany','1835','',''],[T4[2].ps[1],'December 26, 1765','Telbrake, near Oythe, Germany','November 11, 1822','Lohne, Germany',''],
+ [T4[6].ps[0],'','','','',''],
+ [sib('Catherine')[0],'May 22, 1889',MC,'March 11, 1894',EG,'She died when she was four.'],[sib('Anna')[0],'1892',EG,'July 18, 1968','Osgood, Ohio','One MyHeritage listing has her as Anna Preschel instead.'],
+ [sib('Emma')[0],'November 25, 1899',EG,'January 4, 1933',FL,''],[sib('Emma')[1],'January 1896',FL,'September 30, 1944',FL,''],
+ [boe.ps[0],'August 10, 1878',MC,'June 11, 1966','','One record has him born August 12.'],[boe.ps[1],'1887','','July 27, 1960','',''],
+ [EMM,'1912','','2007','','Her sister Helen married Henry’s brother Ted.'],[HEN,'','','Between 1972 and 1981','','He’s in the St. Michael parish directory with Emma and Jeanne in March 1972. By the one from about 1981, Emma is listed alone. His exact dates are still to find.'],
+ [EME,'September 3, 1914','','August 17, 1981','Aurora, Illinois','He was in the Army from January 1944 to January 1945.'],[BER,'November 20, 1917','Aurora, Illinois','January 4, 2012','Aurora, Illinois','Taught for 31 years and belonged to St. Joseph Church in Aurora all her life.'],
+ [lou.ps[0],'1882','Nagycenk, Hungary','1962','Buried in Aurora, Illinois'],[lou.ps[1],'1892','Nagycenk, Hungary','1974','Buried in Aurora, Illinois'],
+ [lou.kids[4].ps[0],'July 30, 1918','Aurora, Illinois','2013',''],[lou.kids[5].ps[0],'November 7, 1921','Aurora, Illinois','January 6, 2009',''],[hen.kids[2].ps[0],'1915','','June 3, 2008',''],
+ [hen.ps[0],'1878','','1960',''],[hen.ps[1],'February 23, 1880','Minster, Ohio','October 9, 1965',FL,''],[hen.kids[0].ps[0],'November 2, 1907','','December 12, 1978',''],[hen.kids[1].ps[0],'1911','','January 27, 1964',FL,''],[hen.kids[3].ps[0],'May 14, 1919',FL,'January 25, 2015','',''],[hen.kids[3].ps[1],'','','December 27, 1983','',''],[boe.kids[3].ps[0],'May 21, 1925','','July 26, 1995','',''],
+ [Sm.ps[1],'1847','','August 13, 1902','Shelby County, Ohio'],[HB.ps[0],'May 1, 1843','Ohio','November 15, 1910',FL],[FE.ps[0],'December 9, 1847',MC,'About March 9, 1924',FL],[FE.ps[1],'About 1849','Near Fort Loramie, Ohio','',''],
+ [CB.ps[0],'September 21, 1811','Damme, Germany','January 17, 1876',FL],[CB.ps[1],'March 29, 1816','Nellinghof, by Neuenkirchen, Germany','November 8, 1890',FL],
+ [GE_.ps[0],'January 17, 1814',OB,'October 17, 1896',FL],[GE_.ps[1],'November 21, 1822','Osterloh, near Bösel, Germany','August 1901',FL],[BH.ps[0],'February 4, 1817',OB,'August 25, 1849','Minster, Ohio'],[BH.ps[1],'June 24, 1823',OB,'August 25, 1849','Minster, Ohio'],
+ [JB.ps[0],'Baptized February 21, 1772','Damme, Germany','March 19, 1844','Damme, Germany'],[JB.ps[1],'Before 1780','Damme, Germany','After 1844',''],[JM.ps[0],'October 7, 1778',NK,'',''],[JM.ps[1],'October 20, 1782',NK,'',''],
+ [BS.ps[0],'May 21, 1775',OB,'1840',FL],[BS.ps[1],'April 15, 1783','','1849','Shelby County, Ohio'],[HH.ps[0],'September 30, 1787','','1835',''],[HH.ps[1],'May 27, 1778','','1835',''],[HM.ps[0],'July 3, 1791','','July 1849','Minster, Ohio'],[HM.ps[1],'January 6, 1783','','1849','Minster, Ohio'],
+ [M5.ps[1],'July 30, 1740',NK,'',''],[R5.ps[0],'About 1751','','',''],[R5.ps[1],'December 5, 1751',NK,'',''],[rob.ps[0],'January 7, 1939',FL],
+ [sand[0].ps[0],'March 6, 1936',FL,'May 6, 2026','St. Marys, Ohio',''],[sand[0].ps[1],'November 11, 1933',FL,'February 24, 2022',FL,''],[win[0].ps[0],'August 9, 1930',FL,'August 30, 2016','',''],[win[0].ps[1],'','','November 2, 1996','','His mom was named Tilly. Fun fact: he was one of 13 kids.']
+].forEach(([q,b,bp,d,dp,n])=>{q.bd=b;q.bp=bp;q.dd=d;q.dp=dp;if(n!==undefined)q.note=n});
+[[gW,'October 29, 1929',EG],[alo,'February 13, 1884',EG],[hil,'November 23, 1898'],[jjr,'October 23, 1937'],[A2,'October 28, 1856'],[B2,'October 15, 1863','Auglaize County, Ohio'],[C2,'November 8, 1859','Auglaize County, Ohio'],[T3[0],'May 16, 1829',NK],[T3[1],'February 17, 1829','Oythe, Germany'],[T3[3],'About 1844','Germany'],[T4[0],'February 5, 1793',NK],[T4[2],'September 29, 1786','Oythe, Germany'],[T4[6],'January 11, 1791','Bakum, Germany'],[hen.kids[3],'July 1, 1944',FL],[hen.kids[2],'June 28, 1941'],[gH,'November 23, 1939','St. Joseph Church, Aurora, Illinois'],[FE,'1873'],[CB,'August 6, 1839','Cincinnati, Ohio'],[GE_,'November 16, 1841'],[JB,'September 9, 1797','Damme, Germany'],[B5,'January 13, 1771','Damme, Germany'],[JM,'August 8, 1803',NK],[M5,'May 13, 1767',NK],[R5,'August 13, 1781',NK],[win[0],'June 1, 1950'],[sand[0],'June 28, 1958',FL]].forEach(([n,d,w])=>n.ps.forEach(q=>q.md=[d,w].filter(Boolean).join(', in ').replace(/^(.*), in (.*)$/,'$1 in $2')));
+const FL_=new Map([[alo,'uA'],[hil,'uH'],[hen,'uF'],[boe,'uB']]),UAL=[...FL_.values()],uOn=n=>open.has(FL_.get(n));
+[win[0].ps[1],win[0].kids[2].ps[0],win[1].ps[1],win[2].ps[1],win[3].ps[1],ALO,HIL,jo.ps[0],jo.ps[1],gR.ps[0],gR.ps[1],sand[0].kids[0].ps[0]].forEach(q=>q.dead=1);
+// has died
+[smith[0].ps[0],smith[4].ps[1],hof[0].ps[1],gH.ps[0],gS.ps[0],rob.ps[0],sand[0].ps[0],sand[0].ps[1],sand[1].ps[0],win[0].ps[0],win[1].ps[0],win[2].ps[0],win[3].ps[0],win[4].ps[1],win[5].ps[0]].forEach(q=>q.dead=1);
+const GGS=[gS,gH,gW,gR],WILL=will.ps[0];
+const row=(n,r)=>{n.row=r;n.kids.forEach(k=>row(k,r+1))};GGS.forEach(g=>row(g,0));row(hil,-1);row(alo,-1);row(hen,-1);row(lou,-1);row(kar,-1);row(boe,-1);[Sm,HB,FE].forEach(n=>row(n,-2));[CB,GE_,BH].forEach(n=>row(n,-3));[JB,JM,BS,HH,HM].forEach(n=>row(n,-4));[B5,S5,H5,M5,R5].forEach(n=>row(n,-5));row(jo,0);[A2,B2,C2,D2].forEach(n=>row(n,-2));T3.forEach(n=>row(n,-3));T4.forEach(n=>row(n,-4));T5.forEach(n=>row(n,-5));row(jim,1);row(rob,1);an.row=mo.row=3;
+const parents=q=>{const n=q.pu;return n?(n.seam===null?[n.ps[0]]:[n.ps[n.seam],n.ps[n.seam+1]]):[]};
+const kidsOf=q=>P.filter(c=>parents(c).includes(q)).sort((a,b)=>a.ord-b.ord),spouses=q=>q.u===win[5]?(q.i===1?[q.u.ps[0],q.u.ps[2]]:[q.u.ps[1]]):q.u.ps.filter(s=>s!==q);
+const fams=q=>{if(q.u.gg||q.u.hg)return[q.u.gg||q.u.hg];if(!q.pu)return[];const s=new Set;parents(q).forEach(a=>fams(a).forEach(f=>s.add(f)));return'SHWR'.split('').filter(f=>s.has(f))};
+// maiden names: a married daughter's birth name is her dad's last name
+P.forEach(q=>{if(q.g==='f'&&q.l&&!q.nee){const d=parents(q).find(a=>a.g==='m');if(d?.l&&!d.l.endsWith('?')&&d.l!==q.l)q.nee=d.l}});
+P.forEach(q=>{q.fam=fams(q);q.fill=q.gray?GRAY:q.fam.length?(q.fam.length>1?`linear-gradient(100deg,${q.fam.map(f=>HEX[f]).join(',')})`:HEX[q.fam[0]]):'#f1f5e6'});
+const name=q=>q.gap?(q.f==='Husband'?'Terry’s husband':q.f):(q.f+' '+q.l).trim();
+// ---------- relationships ----------
+const ups=q=>{const m=new Map([[q,{d:0}]]),s=[q];while(s.length){const a=s.shift();for(const b of parents(a))if(!m.has(b)){m.set(b,{d:m.get(a).d+1,via:a});s.push(b)}}return m};
+const common=(a,b)=>{const A=ups(a),B=ups(b);let r=null;for(const[k,v]of A)if(B.has(k)){const t=v.d+B.get(k).d;if(!r||t<r.t)r={t,k,da:v.d,db:B.get(k).d,A,B}}return r};
+const ord=n=>['','first','second','third','fourth'][n],gw=(g,m,f,n)=>g==='m'?m:g==='f'?f:n,gr=n=>n>1?n+'× great-':n===1?'great-':'';
+const term=(a,b)=>{const c=common(a,b);if(!c)return null;const{da,db}=c,g=b.g;
+ if(!da&&!db)return'self';
+ if(!db)return da===1?gw(g,'father','mother','parent'):gr(da-2)+gw(g,'grandfather','grandmother','grandparent');
+ if(!da)return db===1?gw(g,'son','daughter','child'):gr(db-2)+gw(g,'grandson','granddaughter','grandchild');
+ if(da===1&&db===1)return gw(g,'brother','sister','sibling');
+ if(db===1)return gr(da-2)+gw(g,'uncle','aunt','aunt or uncle');
+ if(da===1)return gr(db-2)+gw(g,'nephew','niece','niece or nephew');
+ const r=Math.abs(da-db);return ord(Math.min(da,db)-1)+' cousin'+(r?[' once',' twice',' three times'][r-1]+' removed':'')};
+const poss=()=>view===WILL?'Your':view.f+'’s',cap=s=>s[0].toUpperCase()+s.slice(1);
+function relate(b){const a=view,me=poss(),lo=me==='Your'?'your':me;
+ if(a===b)return a===WILL?'This is you':'Seeing the tree as '+a.f;
+ if(b.gap&&b.f!=='Husband'){const t=term(a,b);return t?`${me} ${t}${b.n===1?'':'s'}`.replace('childs','children').replace(/cousin( .*)s$/,'cousins$1'):'Names still needed'}
+ if(spouses(b).includes(a))return me+' '+gw(b.g,'husband','wife','spouse');
+ const far=q=>common(a,q)?.t??1e9,near=spouses(b).find(s=>far(s)<far(b));let t=near?null:term(a,b);if(t)return me+' '+t;
+ for(const s of spouses(b)){t=term(a,s);if(t)return`Married to ${s.f}, ${lo} ${t}`}
+ for(const s of spouses(a)){t=term(s,b);if(t)return`${me} ${gw(s.g,'husband','wife','spouse')} ${s.f}’s ${t}`}
+ return'Connected by marriage'}
+// ---------- layout ----------
+const BL=[jsr,jjr,bk],farOf=q=>q.u===jo?gR:BL.includes(q.u)?(uOn(hil)?C2:hil):q.u.far;
+let open=new Set([jim,rob,jay,me,dv,jn].map(n=>n.id)),view=WILL,sel=null;
+const isO=n=>open.has(n.id),vk=n=>isO(n)?n.kids:n.kids.filter(k=>k.d);
+const ax=n=>n.x+(n.seam===null?W/2:W*(n.seam+1)),mx=n=>n.x+W*n.main+W/2;
+const shift=(n,d)=>{n.x+=d;vk(n).forEach(k=>shift(k,d))};
+const ext=(n,e={},only)=>{const w=n.ps.length*W,a=e[n.row]||[1e9,-1e9];e[n.row]=[Math.min(a[0],n.x),Math.max(a[1],n.x+w)];if(!only){vk(n).forEach(k=>ext(k,e));if((n===dav||n===viv)&&isO(n)){const l=n===dav?ax(n)-W-G/2:ax(n)-1.5*W,r=n===dav?ax(n)+2*W+G/2:ax(n)+W/2,o=e[3]||[1e9,-1e9];e[3]=[Math.min(o[0],l),Math.max(o[1],r)]}}return e};
+const pack=us=>{const e=ext(us[0]);us.slice(1).forEach(n=>{const m=ext(n);let d=-1e9;for(const r in m)if(e[r])d=Math.max(d,e[r][1]+G-m[r][0]);shift(n,d);ext(n,e)})};
+const lay=n=>{n.x=0;const k=vk(n);if(!k.length)return;k.forEach(lay);pack(k);n.x+=(mx(k[0])+mx(k.at(-1)))/2-ax(n)};
+function layout(){
+ P.forEach(q=>q.v=0);
+ const L=isO(jim)?[amy,jay]:[],R=isO(rob)?[mat,dv,jn]:[],mid=[me,...L,...R];mid.forEach(lay);pack(mid);
+ const c=me.x+W;let a=(c-W/2+(L[0]?mx(jay):c-W/2))/2,b=(c+W/2+(R[0]?mx(jn):c+W/2))/2;
+ const need=4*W+2*FG;if(b-a<need){const s=(need-b+a)/2;a-=s;b+=s}
+ jim.x=a-W;rob.x=b-W;const E={};mid.forEach(n=>ext(n,E));ext(jim,E,1);ext(rob,E,1);
+ const add=(n,s)=>{lay(n);const m=ext(n);let d=s>0?-1e9:1e9;for(const r in m)if(E[r])d=s>0?Math.max(d,E[r][1]+FG-m[r][0]):Math.min(d,E[r][0]-FG-m[r][1]);shift(n,d);ext(n,E)};
+ // every family runs oldest to youngest, so older siblings go left of the couple and younger ones right
+ const ho=isO(hil);
+ [[gH,hof,1],[gS,smith,1],[gW,win,5],[gR,sand,2]].forEach(([g,l,n])=>{if(isO(g)){l.slice(0,n).reverse().forEach(k=>add(k,-1));l.slice(n).forEach(k=>add(k,1))}});
+ const uA=uOn(alo),uH=uOn(hil),bo=uH&&isO(C2),ao=isO(alo),lw=ao?alo.kids.reduce((t,k)=>t+k.ps.length*W+G,0):0,hw=(ho?hil.kids.reduce((t,k)=>t+k.ps.length*W+G,0):0)+(bo?2*W+G:0),put=(g,side,s)=>{g.x=isO(g)&&s?(mx(s[0])+mx(s.at(-1)))/2-W-(g===gW?(hw-lw)/2:0):side-W};
+ put(gH,a-W-G/2);put(gS,a+W+G/2,smith.slice(1));put(gR,b-W-G/2,sand.slice(0,2));put(gW,b+W+G/2,win.slice(0,5));
+ const so=isO(hen),be=isO(boe),kw=n=>n.kids.reduce((t,k)=>t+k.ps.length*W+G,0),sl=so?kw(hen):0,sr=be?kw(boe):0,lo=isO(lou),ka=isO(kar),hl=lo?kw(lou):0,hr=ka?kw(kar):0;
+ let end=-1e9;[...GGS].sort((m,n)=>m.x-n.x).forEach(g=>{g.x=Math.max(g.x,end+G+(g===gW?lw:g===gR?sl:g===gH?hl:0));end=g.x+2*W+(g===gW?hw:g===gR?sr:g===gH?hr:0)});
+ {let x=gR.x;[...hen.kids].reverse().forEach(k=>k.x=so?x-=k.ps.length*W+G:gR.x);x=gR.x+2*W+G;boe.kids.forEach(k=>{k.x=x;if(be)x+=k.ps.length*W+G});x=gH.x;[...lou.kids].reverse().forEach(k=>k.x=lo?x-=k.ps.length*W+G:gH.x);x=gH.x+2*W+G;kar.kids.forEach(k=>{k.x=x;if(ka)x+=k.ps.length*W+G})}
+ let hx=gW.x+2*W+G;hil.kids.forEach(k=>{k.x=hx;if(ho)hx+=k.ps.length*W+G});jjr.x=hx;if(bo)bk.x=Math.max(E[1][1]+FG,ax(jjr)-W/2);{let x=gW.x;[...alo.kids].reverse().forEach(k=>k.x=ao?x-=k.ps.length*W+G:gW.x-G-k.ps.length*W)}const mdl=gW.x+W;jsr.x=mdl+G/2;hil.x=Math.max(mdl+G/2+(bo?W+G:0),(gW.x+1.5*W+(ho?mx(hil.kids.at(-1)):gW.x+1.5*W))/2-W);alo.x=Math.min(mdl-G/2-2*W,(gW.x+W/2+(ao?mx(alo.kids[0]):gW.x+W/2))/2-W);
+ boe.x=Math.min(gR.x+W+G/2+(be?sr/2:0),alo.x-G-2*W);hen.x=Math.min(gR.x+W-G/2-2*W-(so?sl/2:0),boe.x-G-2*W);
+ // the older couples fan out above, the Winner side left of the Albers side
+ {const cA=alo.x+W,cH=hil.x+W,D=2*W+G,ups_=n=>n.ps.map(q=>q.pu).filter(Boolean),wd=n=>Math.max(D,ups_(n).reduce((t,m)=>t+wd(m),0)),
+  put_=(n,x)=>{const m=ups_(n);let k=x;m.forEach(c=>{put_(c,k);k+=wd(c)});n.x=(m.length?(m[0].x+m.at(-1).x)/2+W:x+D/2)-W},
+  wA=wd(A2)+wd(B2),wH=wd(C2)+wd(D2),a=Math.min(cA-wA/2,(uH?(cA+cH)/2:1e9)-wA),h=Math.max(cH-wH/2,uA?a+wA-G+FG:-1e9);
+  put_(A2,a);put_(B2,a+wd(A2));put_(C2,h);put_(D2,h+wd(C2));
+  // the Sanders side sits left of both, and slides further left to stay clear
+  const uB=uOn(boe),uF=uOn(hen),lim=uA?a:uH?h:1e9,wB=wd(HB)+wd(FE),bs=Math.min(boe.x+W-wB/2,lim-FG-wB);
+  put_(HB,bs);put_(FE,bs+wd(HB));if(uB)boe.x=Math.min(boe.x,(HB.x+FE.x)/2);
+  const fs=Math.min(hen.x+W-D/2,(uB?bs:lim)-FG-D);put_(Sm,fs);hen.x=Math.min(hen.x,boe.x-G-2*W);kar.x=Math.min(gH.x+W+G/2+(ka?hr/2:0),hen.x-G-2*W);lou.x=Math.min(gH.x+W-G/2-2*W-hl/2,kar.x-G-2*W)}
+ // with no brothers and sisters open, the whole direct line stacks up as one centered pyramid
+ const GGS_=[gH,gS,gR,gW],row1=[lou,kar,hen,boe,alo,hil],calmTop=!GGS.some(isO)&&!row1.some(isO)&&!bo;
+ if(calmTop){const up=new Map([[jim,[gH,gS]],[rob,[gR,gW]],[gH,[lou,kar]],[gR,[hen,boe]],[gW,[alo,hil]]]),kin=n=>up.get(n)||n.ps.map(q=>q.pu).filter(m=>m&&uOn(m.far)),
+   lay_=n=>{const k=kin(n),c={};let last=null;k.forEach((m,i)=>{const e=lay_(m);if(i){let d=-1e9;for(const r in e)if(c[r])d=Math.max(d,c[r][1]+(n===rob||n===jim?FG:G)-e[r][0]);mv(m,d);for(const r in e)e[r]=[e[r][0]+d,e[r][1]+d]}for(const r in e)c[r]=c[r]?[Math.min(c[r][0],e[r][0]),Math.max(c[r][1],e[r][1])]:e[r]});
+    n.x=k.length?(k[0].x+k.at(-1).x)/2:0;c[n.row]=[n.x,n.x+2*W];return c},mv=(n,d)=>{n.x+=d;kin(n).forEach(m=>mv(m,d))};
+  const L=lay_(jim),R=lay_(rob);let d=-1e9;for(const r in L)if(R[r])d=Math.max(d,L[r][1]+FG*2-R[r][0]);mv(rob,d);
+  // the four families sit evenly spaced in the middle, over the middle of whatever is open below
+  const A=[...row1,...UP.filter(n=>uOn(n.far))],e={};mid.forEach(n=>ext(n,e));const lows=Object.values(e),T=(Math.min(...lows.map(v=>v[0]))+Math.max(...lows.map(v=>v[1])))/2,sh=T-(Math.min(...A.map(n=>n.x))+Math.max(...A.map(n=>n.x))+2*W)/2,D=2*W+G,U_=D*(uA||uH||uOn(boe)?2:1.5);
+  A.forEach(n=>n.x+=sh);GGS_.forEach((n,i)=>n.x=T-W+(i-1.5)*U_);jim.x=T-W-U_;rob.x=T-W+U_}
+ else{const A=[...row1,...(bo?[jsr]:[]),...UP.filter(n=>uOn(n.far))],lo_=Math.min(...A.map(n=>n.x)),hi=Math.max(...A.map(n=>n.x))+2*W,d=(gH.x+gW.x)/2+W-(lo_+hi)/2;A.forEach(n=>n.x+=d)}
+ {const t=n=>n===lou||n===kar?gH:n===hen||n===boe?gR:gW,R=row1.filter(n=>n.x<t(n).x),L=row1.filter(n=>!R.includes(n));row1.forEach(n=>n.bus=36);R.reverse().forEach((n,i)=>n.bus=36+i*20);L.forEach((n,i)=>n.bus=36+i*20);EDG.forEach(e=>{if(row1.includes(e.n))e.bus=e.n.bus})}
+ // Don's parents sit above Don, clear of everyone else in that row
+ const jv=isO(gR);if(jv){jo.x=ax(sand[0])+W/2-W;const o=[...GGS,...(lo?lou.kids:[]),...(ka?kar.kids:[]),...(so?hen.kids:[]),...(be?boe.kids:[]),...(ao?alo.kids:[]),...(ho?hil.kids:[]),...(bo?[jjr]:[])];for(let i=0;i<40;i++){const h=o.find(n=>n.x<jo.x+2*W+G&&jo.x<n.x+n.ps.length*W+G);if(!h)break;jo.x=h.x-2*W-G}}
+ const mark=n=>{n.ps.forEach((q,i)=>{q.v=1;q.tx=n.x+i*W;q.ty=Y[n.row]});vk(n).forEach(mark)};
+ [...mid,jim,rob,...GGS,hil,alo,hen,boe,lou,kar,...(lo?lou.kids:[]),...(ka?kar.kids:[]),...(so?hen.kids:[]),...(be?boe.kids:[]),...(ao?alo.kids:[]),...(jv?[jo]:[]),...(ho?hil.kids:[]),...UP.filter(n=>uOn(n.far)),...(bo?[jsr,jjr,bk]:[])].forEach(n=>{n.ps.forEach((q,i)=>{q.v=1;q.tx=n.x+i*W;q.ty=Y[n.row]})});mid.forEach(mark);
+ GGS.forEach(g=>isO(g)&&g.kids.forEach(mark));
+ const vv=viv.ps[0].v,dd=dav.ps[0].v,vo=vv&&isO(viv),do_=dd&&isO(dav);
+ if(vo||do_){const m=vv&&dd?(viv.x+dav.x+2*W)/2:vo?ax(viv)-W/2:ax(dav)+W+G/2;an.x=m-W;mo.x=m-2*W-G;an.ps.forEach((q,i)=>{q.v=1;q.tx=an.x+i*W;q.ty=Y[3]});if(do_){const q=mo.ps[0];q.v=1;q.tx=mo.x;q.ty=Y[3]}}
+ P.forEach(q=>{const F=farOf(q);if(!q.v&&F){q.tx=ax(F)-W/2;q.ty=Y[F.row]}else if(!q.v){let n=q.pu||q.u.ps.find(s=>s.pu)?.pu;while(n&&!n.ps[0].v)n=n.ps[n.main].pu;if(n){q.tx=ax(n)-W/2;q.ty=Y[n.row]}}});
+}
+// ---------- elements ----------
+const world=$('world'),stage=$('stage'),NS='http://www.w3.org/2000/svg',mk=(par,cls)=>{const e=document.createElementNS(NS,'path');if(cls)e.setAttribute('class',cls);par.append(e);return e};
+const last=q=>q.l||(q.nee?(q.g==='m'?'né ':'née ')+q.nee:'');
+P.forEach(q=>{const b=document.createElement('button'),n=q.u.ps.length;b.className='p '+(n===1?'one':q.i===0?'l':q.i===n-1?'r':'m')+(q.gap?' gap':'');b.style.setProperty('--f',q.fill);
+ const s=document.createElement('b'),t=document.createElement('span');s.textContent=(q.aka==='Whitey'?'“Whitey”':q.f)+(q.unsure?'?':'')+(q.dead?'\u2060†':'');t.textContent=last(q);if(!q.l&&q.nee)t.className='nee';b.append(s);if(t.textContent)b.append(t);if(q.tag){const e=document.createElement('em');e.textContent=q.tag;b.append(e);b.classList.add('three')}if(q.l&&q.nee){const e=document.createElement('em');e.className='nee';e.textContent=(q.g==='m'?'né ':'née ')+q.nee;b.append(e);b.classList.add('three')}if(q.imm)b.classList.add('imm');if(q.yr){const e=document.createElement('em');e.className='yr';e.textContent=q.yr;b.append(e);b.classList.add(b.classList.contains('three')?'four':'three')}b.onclick=()=>{if(!moved)pick(q)};q.el=b;world.append(b)});
+const LAY=new Map([gR,gW,gS,gH,rob,jim].map((n,i)=>{const h=document.createElementNS(NS,'g'),g=document.createElementNS(NS,'g');$('gE').parentNode.append(h,g);return[n,{h,g,bus:i<4?[46,84,122,160][i]:[54,94][i-4]}]}));
+{const h=document.createElementNS(NS,'g'),g=document.createElementNS(NS,'g');$('gE').parentNode.append(h,g);LAY.set(jo,{h,g,bus:172})}
+[[jsr,96],[jjr,196],[C2,42],[D2,88]].forEach(([n,bus])=>{const h=document.createElementNS(NS,'g'),g=document.createElementNS(NS,'g');$('gE').parentNode.append(h,g);LAY.set(n,{h,g,bus})});
+const GRD=new Set,ink=f=>{if(f.length===1)return HEX[f[0]];const id='g'+f.join('');if(!GRD.has(id)){GRD.add(id);const g=document.createElementNS(NS,'linearGradient'),c=[...f,f[0]];for(const[k,v]of[['id',id],['gradientUnits','userSpaceOnUse'],['x1',0],['x2',f.length*130],['y1',0],['y2',0],['spreadMethod','repeat']])g.setAttribute(k,v);c.forEach((x,i)=>{const t=document.createElementNS(NS,'stop');t.setAttribute('offset',i/(c.length-1));t.setAttribute('stop-color',HEX[x]);g.append(t)});$('defs').append(g)}return`url(#${id})`};
+const EDG=P.filter(q=>q.pu).map(q=>{const n=q.pu,l=LAY.get(n),f=n===rob?['W','R']:n===jim?['S','H']:q.fam,e={q,n,bus:l?l.bus:n.bus||50,w:[7,6,4.5][n.row]||(n.row<-1?5:7)};
+ e.el=mk(l?l.g:$('gE'));e.el.style.stroke=q.gray||n.ps[0].gray?GRAY:f.length?ink(f):'#f1f5e6';e.el.style.strokeWidth=e.w;
+ if(l){e.h=mk(l.h,'halo');e.h.style.stroke='var(--bg)';e.h.style.strokeWidth=e.w+10}return e});
+const desc=n=>[...n.ps,...n.kids.flatMap(desc),...(n===viv||n===dav?an.ps:[]),...(n===dav?mo.ps:[])];
+const TG=[...U.filter(n=>n.kids.length&&n!==jsr&&n!==jjr),viv,dav].map(n=>{const b=document.createElement('button');b.className='t';b.append(document.createElement('u'));b.onclick=e_=>{if(!moved||e_.detail===0)toggle(n)};world.append(b);
+ n.hid=n===viv?2:n===dav?3:n.kids.filter(k=>!k.d).flatMap(desc).length;return{n,b}});
+const UT=[...FL_].map(([n,id])=>{const b=document.createElement('button');b.className='t';b.append(document.createElement('u'));const num=UP.filter(m=>m.far===n).length*2;b.onclick=e=>{if(moved&&e.detail)return;open.has(id)?open.delete(id):open.add(id);if(sel){layout();if(!sel.v)close()}relayout(n)};world.append(b);return{n,b,id,num}});
+const gens=['6× great-grandparents','5× great-grandparents','4× great-grandparents','3× great-grandparents','2× great-grandparents','Great-grandparents','Grandparents’ generation','Parents’ generation','Will’s generation'].map(t=>{const s=document.createElement('span');s.textContent=t;$('gens').append(s);return s});
+// ---------- drawing ----------
+const cam={x:0,y:0,k:.7};let t0=0,anim=0,anchor=null,fly=null,moved=false,raf=0;
+const calm=matchMedia('(prefers-reduced-motion: reduce)'),ease=t=>1-(1-t)**3,VW=()=>stage.clientWidth,VH=()=>stage.clientHeight;
+const cx=n=>n.ps[0].cx+(n.seam===null?W/2:W*(n.seam+1)),cy=n=>n.ps[0].cy;
+function route(a,b,by,c,d){const x=c-a;if(Math.abs(x)<1.5)return`M${a} ${b}V${d}`;const s=Math.sign(x),r=Math.min(26,Math.abs(x)/2);return`M${a} ${b}V${by-r}Q${a} ${by} ${a+s*r} ${by}H${c-s*r}Q${c} ${by} ${c} ${by+r}V${d}`}
+function drawTree(){
+ for(const q of P){q.el.style.transform=`translate(${q.cx}px,${q.cy}px) scale(${.4+.6*q.op})`;q.el.style.opacity=q.op;q.el.style.visibility=q.op<.02?'hidden':''}
+ for(const e of EDG){const o=Math.min(e.q.op,e.n.ps[0].op)*(e.n===viv||e.n===dav?(e.show?1:0):1);e.el.style.visibility=o<.02?'hidden':'';e.el.style.opacity=o;if(e.h)e.h.style.visibility=o<.5?'hidden':'';
+  if(o>=.02){const y=cy(e.n)+H,d=route(cx(e.n),y-4,y+e.bus,e.q.cx+W/2,e.q.cy+4);e.el.setAttribute('d',d);e.h?.setAttribute('d',d)}}
+ for(const{n,b}of TG){const o=n.ps[0].op;b.style.visibility=o<.3?'hidden':'';b.style.opacity=o<.99?o:'';const z=Math.min(1.5,Math.max(1,.62/cam.k));b.style.transform=`translate(${cx(n)}px,${cy(n)+H+17*z}px) scale(${z})`}
+ for(const{n,b}of UT){const z=Math.min(1.5,Math.max(1,.62/cam.k));b.style.transform=`translate(${cx(n)}px,${cy(n)-17*z}px) scale(${z})`}
+}
+const LV=[];for(let i=0;i<70;i++){const r=s=>{const v=Math.sin(i*s+1)*43758.5;return v-Math.floor(v)};LV.push([r(12.9),r(78.2),40+r(37.7)*150,r(93.1)*6.28,r(51.3),.12+r(5.7)*.25])}
+const sky=$('sky'),sc=sky.getContext('2d'),map=$('map'),mc=map.getContext('2d');let dpr=1;
+function size(){dpr=Math.min(2,devicePixelRatio||1);sky.width=VW()*dpr;sky.height=VH()*dpr;map.width=240*dpr;map.height=74*dpr}
+let mb=null;
+function drawCam(){
+ world.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;
+ const w=VW(),h=VH();sc.setTransform(dpr,0,0,dpr,0,0);sc.clearRect(0,0,w,h);
+ const g=sc.createRadialGradient(w/2,h*.45,0,w/2,h*.45,Math.max(w,h)*.7);g.addColorStop(0,'#5bbf6a44');g.addColorStop(1,'#5bbf6a00');sc.fillStyle=g;sc.fillRect(0,0,w,h);
+ for(const[a,b,s,r,c,par]of LV){const X=((a*(w+400)+cam.x*par)%(w+400)+w+400)%(w+400)-200,Q=((b*(h+400)+cam.y*par)%(h+400)+h+400)%(h+400)-200;sc.save();sc.translate(X,Q);sc.rotate(r);sc.fillStyle=c>.5?'#9be37a12':'#00000016';sc.beginPath();sc.moveTo(-s/2,0);sc.quadraticCurveTo(0,-s/2,s/2,0);sc.quadraticCurveTo(0,s/2,-s/2,0);sc.fill();sc.restore()}
+ [Y[-5],Y[-4],Y[-3],Y[-2],Y[-1],...Y].forEach((y,i)=>{if(!P.some(q=>q.ty===y&&(q.v||q.op>.1))){gens[i].style.opacity=0;return}const T=cam.y+(y-34)*cam.k,B=(H+68)*cam.k;sc.fillStyle='#ffffff0b';sc.fillRect(0,T,w,B);gens[i].style.top=cam.y+(y+H/2)*cam.k-17+'px';const on=T<70||cam.k<.22||P.some(q=>q.op>.1&&q.cy===y&&cam.x+q.cx*cam.k<196&&cam.x+(q.cx+W)*cam.k>0);gens[i].style.opacity=on?0:1});
+ mc.setTransform(dpr,0,0,dpr,0,0);mc.clearRect(0,0,240,74);const b=bounds(P.filter(q=>q.v)),k=Math.min(220/b.w,54/b.h),ox=120-(b.x+b.w/2)*k,oy=37-(b.y+b.h/2)*k;mb={k,ox,oy};
+ for(const q of P)if(q.v){mc.fillStyle=q.gap?'#ffffff55':q.gray?GRAY:q.fam.length?HEX[q.fam[0]]:'#fff';mc.fillRect(ox+q.cx*k,oy+q.cy*k,Math.max(1.5,W*k-.4),Math.max(4,H*k))}
+ mc.strokeStyle='#fff';mc.lineWidth=2;mc.strokeRect(ox-cam.x/cam.k*k,oy-cam.y/cam.k*k,w/cam.k*k,h/cam.k*k)}
+function frame(t){raf=0;let more=false;
+ if(anim){const e=ease(Math.min(1,(t-t0)/anim));for(const q of P){q.cx=q.sx+(q.tx-q.sx)*e;q.cy=q.sy+(q.ty-q.sy)*e;q.op=q.so+(q.v-q.so)*e}
+  if(anchor)cam.x=anchor.s-cam.k*cx(anchor.n);if(e>=1){anim=0;anchor=null}else more=true}
+ if(fly){const e=ease(Math.min(1,(t-fly.t)/fly.d));const k=fly.a.k*(fly.b.k/fly.a.k)**e;const u_=Math.abs(fly.b.k-fly.a.k)<1e-4?e:(k-fly.a.k)/(fly.b.k-fly.a.k);cam.k=k;cam.x=fly.a.x+(fly.b.x-fly.a.x)*u_;cam.y=fly.a.y+(fly.b.y-fly.a.y)*u_;if(e>=1)fly=null;else more=true}
+ drawTree();drawCam();if(more)tick()}
+const tick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+const bounds=ps=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of ps){a=Math.min(a,q.tx);b=Math.min(b,q.ty);c=Math.max(c,q.tx+W);d=Math.max(d,q.ty+H)}return{x:a,y:b,w:c-a,h:d-b}};
+const small=()=>innerWidth<=760,area=()=>{const o=!$('card').hidden,s=small();return{l:s?12:30,t:document.querySelector('header').getBoundingClientRect().bottom+38,r:VW()-(o&&!s?360:s?12:30),b:s&&o?VH()*.5:$('bar').getBoundingClientRect().top-16}};
+function go(ps,max=1.1,min=.05){const b=bounds(ps),v=area(),k=Math.max(min,Math.min(max,(v.r-v.l)/b.w,(v.b-v.t)/b.h));fly={t:performance.now(),d:calm.matches?1:750,a:{...cam},b:{k,x:(v.l+v.r)/2-(b.x+b.w/2)*k,y:(v.t+v.b)/2-(b.y+b.h/2)*k}};anchor=null;tick()}
+function relayout(n){layout();const now=performance.now();P.forEach(q=>{if(q.cx===undefined){const m=q.v&&q!==WILL?WILL:q;q.cx=m.tx;q.cy=m.ty;q.op=0}else if(q.op<.02&&q.v){let m=farOf(q)||q.pu||q.u.ps.find(s=>s.pu)?.pu;if(m&&m.ps[0].cx!==undefined){q.cx=cx(m)-W/2;q.cy=cy(m)}}q.sx=q.cx;q.sy=q.cy;q.so=q.op});
+ for(const e of EDG)e.show=isO(e.n);t0=now;anim=calm.matches?1:650;fly=null;anchor=n?{n,s:cam.x+cam.k*cx(n)}:null;
+ for(const{n,b}of TG){const o=isO(n);b.classList.toggle('open',o);b.firstChild.textContent=o?'−':'+'+n.hid;b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',(o?'Close':'Open')+' the branch under '+n.ps.map(name).join(' and '))}
+ for(const{n,b,id,num}of UT){const o=open.has(id);b.classList.toggle('open',o);b.firstChild.textContent=o?'−':'+'+num;b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',(o?'Close':'Open')+' the ancestors of '+n.ps.map(name).join(' and '))}
+ paint();tick()}
+const toggle=n=>{isO(n)?open.delete(n.id):open.add(n.id);if(sel&&!isO(n)){layout();if(!sel.v)close()}relayout(n)};
+// ---------- selection ----------
+function paint(){const on=new Set,ed=new Set;world.classList.toggle('lit',!!sel);
+ if(sel){const link=(a,b)=>{const c=common(a,b);if(!c)return false;for(const M of[c.A,c.B]){let q=c.k;while(q){on.add(q);const v=M.get(q).via;if(v){ed.add(v);parents(v).forEach(s=>on.add(s))}q=v}}return true};
+  on.add(sel);on.add(view);const far=q=>common(view,q)?.t??1e9;if(spouses(sel).some(s=>far(s)<far(sel))||!link(view,sel)){let ok=false;for(const s of spouses(sel))if(!ok&&link(view,s))ok=true;if(!ok)for(const s of spouses(view))if(!ok&&link(s,sel)){ok=true}if(!ok)for(const s of spouses(view))for(const r of spouses(sel))if(!ok&&link(s,r))ok=true}
+  spouses(sel).forEach(s=>on.add(s))}
+ P.forEach(q=>{q.el.classList.toggle('on',on.has(q));q.el.classList.toggle('sel',q===sel);q.el.classList.toggle('you',q===view);q.el.setAttribute('aria-label',name(q)+(q.dead?', has died':'')+'. '+relate(q))});
+ EDG.forEach(e=>{const o=ed.has(e.q);e.el.classList.toggle('on',o);e.el.style.strokeWidth=o?e.w+4:e.w})}
+const mkb=(cls,t,f)=>{const b=document.createElement('button');b.className=cls;b.textContent=t;b.onclick=f;return b},el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+function sheet(title,rel,fill){const c=$('card');c.replaceChildren();c.hidden=false;c.scrollTop=0;c.style.setProperty('--f',fill);const top=el('div','top'),b=el('div','in');top.append(el('h2','',title));if(rel)top.append(el('p','rel',rel));const x=mkb('','×',close);x.id='x';x.setAttribute('aria-label','Close');c.append(top,b,x);return b}
+function show(q){const b=sheet(name(q)+(q.unsure?'?':'')+(q.dead?' †':''),relate(q),q.fill),grp=(t,a)=>{if(!a.length)return;b.append(el('h3','',t));a.forEach(s=>b.append(mkb('c',name(s),()=>pick(s))))};
+ const bits=[];if(q.gray)bits.push('Gray means no one in the family has confirmed this yet.');if(q.dead)!q.dd&&bits.push('Has died.');if(q.nee)bits.push('Born '+q.f+' '+q.nee+'.');if(q.real)bits.push('Full name '+q.real+'.');if(q.aka)bits.push('Known as '+q.aka+'.');if(q.nf)bits.push('First name still needed.');if(q.gap)bits.push(q.n===1?'Name still needed.':'Names still needed.');else if(!q.l)bits.push(q.nee?'Married name still needed.':'Last name still needed.');if(!q.gap&&q.l.endsWith('?'))bits.push('Last name or its spelling still to confirm.');if(q.lived)bits.push(q.lived);if(q.note)bits.push(q.note);
+ {const yb=(q.yr||'').match(/^(?:b\. )?(\d{4})/),yd=(q.yr||'').match(/(?:–|d\. )((?:c\. )?\d{4})$/),f=[['Born',q.bd||yb?.[1],q.bp],['Married',q.md],['Died',q.dd||yd?.[1].replace('c. ','about '),q.dp]].filter(([,a,c])=>a||c);if(f.length){const d=el('dl','facts');f.forEach(([k,a,c])=>{d.append(el('dt','',k));const v=el('dd','',a||'');if(c)v.append(el('span','',c));d.append(v)});b.append(d)}}
+ if(bits.length)b.append(el('p','',bits.join(' ')));
+ const REC_={GeorgeEilerman:'george-1814',BernardEilerman:'bernard-1775',ChristinaHolscher:'christina-1778',GerdBoerger:'wedding-1771',MargarethaBoerger:'wedding-1771',JohannBoerger:'johann-1772','Anna MariaBoerger':'wedding-1797',ChristopherBoerger:'christopher-1811'}[q.f+q.l];
+ if(REC_||(q.f==='Gertrud'&&q.l==='Boerger')){const a=el('a','act',REC_?'See the church record':'See her photo');a.href='/familytree/sources/'+(REC_?'#'+REC_:'');a.style.cssText='display:grid;place-items:center;width:max-content;text-decoration:none';b.append(a)}
+ const pr=parents(q);grp('Parents',pr);grp(spouses(q).length>1?'Marriages':'Married to',spouses(q));grp('Brothers and sisters',q.pu?P.filter(s=>s!==q&&s.pu===q.pu).sort((a,b)=>a.ord-b.ord):[]);grp('Kids',kidsOf(q));grp('Godparents',q.god||[]);grp('Godparent to',P.filter(s=>s.god?.includes(q)));
+ if(q.ob){b.append(el('h3','','Source'));b.append(mkb('c',OBS[q.ob],()=>sources()))}
+ if(!q.gap&&q!==view)b.append(mkb('act','See the tree as '+q.f,()=>{view=q;paint();show(q)}));
+ if(view!==WILL)b.append(mkb('act','Back to Will’s view',()=>{view=WILL;paint();show(q)}))}
+const OBS=['','Don Ruhenkamp’s obituary','Ginny Thobe’s obituary','Bernard Albers on Find a Grave','Catherine Albers on Find a Grave','Aloysius Winner on Find a Grave, and the Winner family tree','John Albers Sr. on Find a Grave','Victoria Albers’s obituary','Our Ancestories: Anton Winner','Our Ancestories: Herman Bruns','Herman Albers on Find a Grave','Damme emigration list','Hoying family tree','John Bernard Albers on Find a Grave','MyHeritage: Aloysius Winner','Poeppelmann family tree','WikiTree, with church records','Johann Bernard Albers on Geni','Thieman family tree','Boerger family on Find a Grave','Leona Mescher’s obituary','1913 history of Shelby County','Ostbevern emigrant list','Oldenburg emigrants database','Helen Fatten’s obituary','John Hofner on BillionGraves','Rose Comer’s obituary','Bernice Hofner’s obituary','Damme church books','Ostbevern church books'];
+function reveal(q){let ch=false;const bl=BL.includes(q.u);if(q.u===jo){if(!isO(gR)){open.add(gR.id);ch=true}return ch}if(q.u.far||bl){for(const i of[FL_.get(q.u.far)||'uH',...(bl?[C2.id]:[])])if(!open.has(i)){open.add(i);ch=true}return ch}const up=c=>{let n=c?.pu;while(n&&n.row>-2){if(!isO(n)&&n!==jo&&!(c.u.d||c.u===jim||c.u===rob||c.u.gg)){open.add(n.id);ch=true}c=n.ps.find(s=>s.pu);n=c?.pu}};
+ if(q.u!==an)up(q.u.ps[q.u.main]);if(q.pu&&(q.u===an||q!==q.u.ps[q.u.main]))up(q);return ch}
+function pick(q,center){const ch=reveal(q);sel=q;show(q);if(ch)relayout();else paint();const v=area(),x=cam.x+q.tx*cam.k,y=cam.y+q.ty*cam.k;if(center||ch||x<v.l||x+W*cam.k>v.r||y<v.t-20||y+H*cam.k>v.b){const k=Math.max(cam.k,.6);fly={t:performance.now(),d:calm.matches?1:750,a:{...cam},b:{k,x:(v.l+v.r)/2-(q.tx+W/2)*k,y:q.u.row>-2&&(Y[3]+274)*k<v.b-v.t?(v.t+v.b)/2-Y[1]*k:(v.t+v.b)/2-(q.ty+H/2)*k}}}tick()}
+function close(){sel=null;$('card').hidden=true;paint();tick()}
+// ---------- controls ----------
+const vis=()=>P.filter(q=>q.v),zoom=(f,x=VW()/2,y=VH()/2)=>{const k=Math.min(2.6,Math.max(.07,cam.k*f)),r=k/cam.k;cam.x=x-(x-cam.x)*r;cam.y=y-(y-cam.y)*r;cam.k=k;fly=null;anchor=null;tick()};
+$('zi').onclick=()=>zoom(1.35);$('zo').onclick=()=>zoom(1/1.35);$('fit').onclick=()=>go(vis());
+$('ger').onclick=()=>{UAL.forEach(i=>open.add(i));close();relayout();go([...UP.flatMap(n=>n.ps),...alo.ps,...hil.ps,...gW.ps,...gR.ps,...lou.ps])};
+$('home').onclick=()=>{view=WILL;pick(WILL,1)};
+const grow=()=>{const n=!world.classList.contains('nonee')+!world.classList.contains('noyr'),was=H;tall(n);world.style.setProperty('--h',H+'px');if(was===H||WILL.cx===undefined)return;
+ const X=(VW()/2-cam.x)/cam.k,Q=(VH()/2-cam.y)/cam.k,c=vis().reduce((a,b)=>Math.hypot(a.cx+W/2-X,a.cy+was/2-Q)<Math.hypot(b.cx+W/2-X,b.cy+was/2-Q)?a:b),y=c.cy+was/2;
+ layout();anim=0;anchor=null;fly=null;P.forEach(q=>{q.cx=q.tx;q.cy=q.ty;q.op=q.v});cam.y-=(c.cy+H/2-y)*cam.k;tick()};
+const setNee=on=>{world.classList.toggle('nonee',!on);grow();$('nee').setAttribute('aria-pressed',on);try{localStorage.setItem('nee',on?1:0)}catch{}};
+$('nee').onclick=()=>setNee(world.classList.contains('nonee'));try{if(localStorage.getItem('nee')==='0')setNee(false)}catch{}
+const setYr=on=>{world.classList.toggle('noyr',!on);grow();$('yrs').setAttribute('aria-pressed',on);try{localStorage.setItem('yr',on?1:0)}catch{}};
+$('yrs').onclick=()=>setYr(world.classList.contains('noyr'));try{if(localStorage.getItem('yr')==='0')setYr(false)}catch{}
+$('all').onclick=()=>{open=new Set([...TG.map(t=>t.n.id),...UAL]);close();relayout();go(vis())};
+$('line').onclick=()=>{open=new Set(UAL);close();relayout();go(vis())};
+// noteworthy people: add {n: name, d: what they are known for}
+const NOTED=[{n:'Ada Miller',d:'Gardener for the Ellsworth Estate'}];
+const TOWN=['Sweedleman','Meyer'].map(n=>({n,d:'Fort Loramie family'}));
+const noted=()=>{sel=null;paint();const b=sheet('Noteworthy people','','linear-gradient(100deg,'+Object.values(HEX).join(',')+')');NOTED.forEach(a=>{const c=el('div','who');c.append(el('b','',a.n),el('span','',a.d));b.append(c)});b.append(el('h3','','Fort Loramie families'));TOWN.forEach(a=>{const c=el('div','who');c.append(el('b','',a.n));b.append(c)});tick()};$('noted').onclick=noted;
+// relatives whose spot on the tree isn't known yet
+const LOOSE=[{n:'Fred Sanders’s parents',d:'The Sanders name stops at Fred, born in 1878. His Ohio death certificate from 1960 should name his parents.'},{n:'Hermann Gerhard Anton Sander',d:'Born April 12, 1808, in Alfhausen, Germany, a merchant’s son. A note in the church book says he left for America on August 7, 1837. He could be an ancestor of Fred Sanders, but nothing connects them yet.'},{n:'Marcy’s mom and dad',d:'Their first names, her mom’s maiden name and the town she grew up in. Any one of these would open up the Smith side.'},{n:'Peter Kartheiser and Alma Schelling’s parents',d:'Their Kane County, Illinois, marriage record from around 1905 to 1917 may name all four.'},{n:'Louis Hofner’s birthplace',d:'Does anyone remember the Hofners being Hungarian? His church record in Nagycenk would name his parents.'},{n:'Henry Sanders’s dates',d:'When and where he was born, and exactly when he died. It was probably between 1972 and 1981.'},{n:'Henry Boerger’s mom and dad',d:'Emma’s dad was born in 1878. His dad was probably Henry, Bernard or John, three brothers. The 1880 census or his 1966 death certificate should settle it.'},{n:'Carolus Winner',d:'One MyHeritage listing names him as Aloysius’s brother, but no other source does. Carolus is Latin for Charles, so it may just be their dad, Charles.'}];
+const SRC=[['In the tree',[
+ {n:'Talking with Marlene',d:'The Winner and Sanders sides, including the Thobes, the aunts and uncles, and the noteworthy people.'},
+ {n:'Talking with Andy and Steph',d:'The Hofner and Smith sides.'},
+ {n:'Will',d:'His parents, sisters, aunts, uncles and cousins.'},
+ {n:'Don Ruhenkamp’s obituary',d:'The Daily Standard, February 26, 2022. Don’s parents, kids and their spouses, Robert’s mom Emma, and the spelling of Jeanne.',h:'https://www.dailystandard.com/archive/2022-02-26/obituaries/18512/donald-ruhenkamp'},
+ {n:'Ginny Thobe’s obituary',d:'The Daily Standard, August 31, 2016. Her kids and their spouses, Hilda’s maiden name, and the spellings of Thobe, Tragesser and Dorsten.',h:'https://dailystandard.com/archive/2016-08-31/obituaries/12496/virginia-thobe'},
+ {n:'Harold Leo Thobe on Find a Grave',d:'Ginny and Whitey’s nine kids and their full names. Names there are useful, but relations need checking.',h:'https://www.findagrave.com/memorial/38095465/harold-leo-thobe'}]],
+ ['Behind the gray names',[
+ {n:'Bernard Albers on Find a Grave',d:'Hilda’s dad. His 1937 obituary names his kids.',h:'https://www.findagrave.com/memorial/79992616/bernard_albers'},
+ {n:'Catherine Albers on Find a Grave',d:'Hilda’s mom. Her 1941 obituary names Mrs. Hilda Winner of Egypt, Ohio.',h:'https://www.findagrave.com/memorial/112395991/katherine-m.-albers'},
+ {n:'Aloysius Winner on Find a Grave',d:'Names his parents and Hilda.',h:'https://www.findagrave.com/memorial/18019914/aloys-frederick-winner'},
+ {n:'WikiTree: the Winner family',d:'Read December 24, 2026. The best source so far. It cites the Neuenkirchen, Lohne and Garrel church baptism and marriage books.',h:'https://www.wikitree.com/wiki/Winner-507'},
+ {n:'Oldenburg emigrants database: John Albers',d:'Has Johann Bernard Albers, born May 4, 1793, in Oythe, leaving for Ohio in 1833.',h:'http://auswanderer-oldenburg.de/showreport.php?csv=1&reportID=190'},
+ {n:'Oldenburg emigrants database: Franz Winner and Carl Hoyng',d:'Lists Franz landing in Baltimore in late 1834, and Carl’s family on the Everhard.',h:'http://www.auswanderer-oldenburg.de/showreport.php?reportID=246'},
+ {n:'Passenger list of the Everhard, 1834',d:'All 151 passengers, from the Immigrant Ships Transcribers Guild.',h:'https://immigrantships.net/v24/1800v24/everhard18340916.html'},
+ {n:'Bernice Hofner’s obituary',d:'Names her parents, her husband Emery and their wedding date.',h:'https://www.daleidenmortuary.com/obituaries/Bernice-Hofner/'},
+ {n:'Helen Fatten’s obituary',d:'Emery’s sister. Names their parents, Louis Hofner and Rose Filatz.',h:'https://www.legacy.com/us/obituaries/aurora-beacon-news/name/helen-fatten-obituary?id=28946969'},
+ {n:'Rose Comer’s obituary',d:'Emery’s sister. Names the same parents.',h:'https://www.legacy.com/us/obituaries/aurora-beacon-news/name/rose-comer-obituary?id=24840354'},
+ {n:'Burgenland Bunch: Illinois burials',d:'Has Louis Hofner and Rosalia Filak, both from Nagycenk, Hungary, buried in Aurora.',h:'https://www.the-burgenland-bunch.org/BH&R/homelinks/data/il-names-g_h.htm'},
+ {n:'St. Michael parish directory, 1972',d:'Original scan. Lists Henry and Emma Sanders with Jeanne.',h:'https://www.andyniekamp.com/books/Saint-Michael-1972-Fort-Loramie-Ohio.pdf'},
+ {n:'St. Michael centennial book, 1881 to 1981',d:'Original scan. Lists Emma Sanders on her own.',h:'https://www.andyniekamp.com/books/Saint-Michael-Church-Centennial-Celebration-1881-1981.pdf'},
+ {n:'Ostbevern church book: George Eilerman’s baptism, 1814',d:'Photo of the original page. Third entry of 1814.',h:'https://data.matricula-online.eu/en/deutschland/muenster/ostbevern-st-ambrosius/KB007/?pg=64'},
+ {n:'Ostbevern church book: Bernard Sudhues’s baptism, 1775',d:'Photo of the original page. Names his parents.',h:'https://data.matricula-online.eu/en/deutschland/muenster/ostbevern-st-ambrosius/KB006_1/?pg=67'},
+ {n:'Ostbevern church book: Christina Hölscher’s baptism, 1778',d:'Photo of the original page. Names her parents.',h:'https://data.matricula-online.eu/en/deutschland/muenster/ostbevern-st-ambrosius/KB006_1/?pg=72'},
+ {n:'Damme church book: Boerger wedding, 1771',d:'Gerd Henrich Börger and Margaretha Wöbkenberg. Typed copy.',h:'https://data.matricula-online.eu/en/deutschland/vechta/damme-st-viktor/AsTR1/?pg=268'},
+ {n:'Damme church book: Johann Boerger’s baptism, 1772',d:'Names his parents. Typed copy.',h:'https://data.matricula-online.eu/en/deutschland/vechta/damme-st-viktor/AsTA5/?pg=36'},
+ {n:'Damme church book: Boerger wedding, 1797',d:'Johann Boerger and Anna Maria Meier. Typed copy.',h:'https://data.matricula-online.eu/en/deutschland/vechta/damme-st-viktor/AsTR1/?pg=351'},
+ {n:'Damme church book: Christopher Boerger’s baptism, 1811',d:'Born September 21, 1811. Typed copy.',h:'https://data.matricula-online.eu/en/deutschland/vechta/damme-st-viktor/AsTA7/?pg=182'},
+ {n:'Alfhausen church book: Hermann Sander’s baptism, 1808',d:'Photo of the original page, with a note about him leaving for America.',h:'https://data.matricula-online.eu/en/deutschland/osnabrueck/alfhausen-st-johannis/D1_102_2/?pg=39'},
+ {n:'Leona Mescher’s obituary',d:'Names Fred and Mary Sommer Sanders as her parents, with Henry, Ted, Lawrence and Joseph on the list of siblings and in-laws.',h:'https://www.hogenkampfh.com/obituary/6310067'},
+ {n:'1913 history of Shelby County: Eilerman',d:'Lists Katie, wife of Henry Boerger, as Frank Eilerman’s daughter.',h:'https://ohiogenealogyexpress.com/shelby/shelbyco_bios_1913/shelbyco_bios_1913_e.htm'},
+ {n:'Ostbevern emigrant list',d:'The Eilermanns, Holschers and Bensmanns, from the town’s history club. In German.',h:'https://heimatvereinostbevern.de/pdf/ostbevern-auswanderer-liste.pdf'},
+ {n:'Oldenburg emigrants database: Christopher Boerger',d:'His parents, kids and wedding, from the church books.',h:'https://auswanderer-oldenburg.de/getperson.php?personID=I111851&tree=Auswanderer'},
+ {n:'Fort Loramie Historical Association: Boerger photos',d:'Has Maria Gertrud Meyer Boerger.',h:'https://fortloramiehistoricalassociation.blogspot.com/2013/01/boerger-photos.html'},
+ {n:'Boerger family on Find a Grave',d:'George Boerger’s page, which names Emma’s parents, brother and sisters.',h:'https://www.findagrave.com/memorial/54357380/george-william-boerger'},
+ {n:'Pat Ruhenkamp’s obituary',d:'Sidney Daily News, 2026.',h:'https://www.legacy.com/us/obituaries/sidneydailynews/name/patricia-ruhenkamp-obituary?id=61431938'},
+ {n:'Johann Bernard Albers on Geni',d:'Names his parents, Haverbeck and Janning.',h:'https://www.geni.com/people/Johann-Albers/6000000055615172891'},
+ {n:'Thieman family tree',d:'Anna Rohenkohl and her parents.',h:'http://www.thiemangenealogy.com/getperson.php?personID=I26598&tree=tree1'},
+ {n:'MyHeritage: Aloysius Winner',d:'Will read this one himself. Aloysius’s brothers and sisters, his twin John, and Jerry’s full name.',h:'https://www.myheritage.se/names/aloysius_winner'},
+ {n:'Poeppelmann family tree',d:'A German family site. Names the parents and husbands of Anna and Emma Winner.',h:'http://christa-poeppelmann.de/willkommen/stammbaum/index/'},
+ {n:'Winner family tree by Daniel Meyer',d:'From Neuenkirchen down to Aloysius and Hilda.',h:'https://www.genealogy.com/ftm/m/e/y/Daniel-G-Meyer-OH/FILE/0032page.html'},
+ {n:'Our Ancestories: Anton Winner',d:'A family history blog on Anton, his parents and his kids.',h:'http://ourancestories.blogspot.com/2013/02/'},
+ {n:'Our Ancestories: Herman Bruns',d:'The Bruns and Kuether families.',h:'http://ourancestories.blogspot.com/2014/05/herman-heinrich-bruns-1840-1913-52.html'},
+ {n:'Damme emigration list',d:'A German list of people who left, with Franz Winner in 1834.',h:'https://www.honkomp.de/damme-auswanderung/name-w.htm'},
+ {n:'Hoying family tree',d:'Carolina’s parents.',h:'https://www.genealogy.com/ftm/p/a/r/Michelle-Parker-New-Bremen/WEBSITE-0001/UHP-0034.html'},
+ {n:'Herman Albers on Find a Grave',d:'His parents, his wife’s parents and his kids.',h:'https://www.findagrave.com/memorial/104888877/herman-henry-albers'},
+ {n:'John Bernard Albers on Find a Grave',d:'The 1822 ship list, and why it may not be him.',h:'https://www.findagrave.com/memorial/112407864/john-bernard-albers'},
+ {n:'John Albers Sr. on Find a Grave',d:'Bernard’s brother and his son John Jr.',h:'https://www.findagrave.com/memorial/54837900/john-albers'},
+ {n:'Victoria Albers’s obituary',d:'The Daily Standard, December 28, 2007. Names Bucky as her and John’s son.',h:'https://dailystandard.com/archive/2007-12-28/obituaries/1915/victoria-h-albers'}]],
+ ['Leads, not used yet',[
+ {n:'Barney Thobe’s obituary',d:'August 25, 2005. Lists Harold as a brother. For Whitey’s side, later.',h:'https://dailystandard.com/date/2005/08/25/obit/index.htm'},
+ {n:'Fort Loramie immigrant names',d:'Hometowns by last name. Lists Sanders, Winner, Mescher, Poeppelman, Albers, Meyer and Thobe.',h:'https://www.fortloramiehistory.com/wp-content/uploads/Fort-Loramie-Immigrant-Names-for-Website-Final-1.pdf'},
+ {n:'Fort Loramie family research',d:'The museum’s genealogy room and links to other records.',h:'https://www.fortloramiehistory.com/genealogy/family-research/'},
+ {n:'Family tree books at the museum',d:'Includes a Winner family history and a Poeppelman heritage book.',h:'https://www.fortloramiehistory.com/wp-content/uploads/Famly-Tree-Books-at-Museum.pdf'},
+ {n:'Oldenburg emigrants database',d:'Emigrants from the region the Winners, Meschers and Poeppelmans are listed under.',h:'https://www.auswanderer-oldenburg.de/surnames.php'},
+ {n:'Ostbevern records: Sanders',d:'Not read yet.',h:'https://www.online-ofb.de/namelist.php?nachname=Sanders&ofb=ostbevern&lang=en'}]]];
+const sources=$('srcb').onclick=()=>{sel=null;paint();const b=sheet('Sources','Where the names come from','linear-gradient(100deg,'+Object.values(HEX).join(',')+')');
+ for(const[t,l]of SRC){b.append(el('h3','',t));l.forEach(a=>{const c=el('div','who');c.append(el('b','',a.n),el('span','',a.d));if(a.h){const k=el('a','','Open it');k.href=a.h;k.target='_blank';k.rel='noopener';c.append(k)}b.append(c)})}tick()};
+const missing=$('miss').onclick=()=>{sel=null;paint();const l=P.filter(q=>q.gap||q.nf||!q.l||q.gray),b=sheet('Names to find','Ask at the next family dinner','#fff');
+ if(LOOSE.length){b.append(el('h3','','Not on the tree yet'));LOOSE.forEach(a=>{const c=el('div','who');c.append(el('b','',a.n),el('span','',a.d));b.append(c)})}
+ for(const[t,f]of[['Missing people or first names',q=>q.gap||q.nf],['Missing last names',q=>!q.gap&&!q.l],['Still to confirm',q=>!q.gap&&q.gray]]){b.append(el('h3','',t));l.filter(f).forEach(q=>{const a=parents(q)[0];b.append(mkb('c',name(q)+(q.gap&&a?' of '+name(a):''),()=>pick(q,1)))})}tick()};
+GGS.forEach(g=>{const f=g.gg,b=mkb('',FN[f],()=>{open.add(g.id);if(f==='H')open.add(lou.id).add(kar.id);if(f==='R')[hen.id,boe.id,'uF','uB'].forEach(i=>open.add(i));if(f==='W')open.add(hil.id).add(alo.id).add('uA').add('uH').add(C2.id);close();relayout();go([...g.ps,g.dp,...g.kids.flatMap(k=>k.ps)])});b.style.background=HEX[f];b.title='Open the '+FN[f]+' family';$('fam').append(b)});
+const q=$('q'),hits=$('hits');let cur=0,list=[];
+const clean=()=>{hits.replaceChildren();list=[]};
+q.oninput=()=>{clean();const s=q.value.trim().toLowerCase();if(!s)return;list=P.filter(a=>!a.gap&&[a.f,a.l,a.aka,a.nee,a.real,name(a)].some(x=>x&&x.toLowerCase().startsWith(s))).slice(0,30);cur=0;list.forEach((a,i)=>{const b=mkb(i?'':'cur',name(a),()=>{q.value='';clean();q.blur();pick(a,1)});b.append(el('small','',relate(a)));hits.append(b)});[...[...NOTED,...TOWN].map(a=>({...a,k:'Noteworthy: ',go:noted})),...LOOSE.map(a=>({...a,k:'Not on the tree yet: ',go:missing}))].filter(a=>a.n.toLowerCase().split(' ').some(x=>x.startsWith(s))||a.n.toLowerCase().startsWith(s)).forEach(a=>{const b=mkb(hits.children.length?'':'cur',a.n,()=>{q.value='';clean();q.blur();a.go()});b.append(el('small','',a.k+a.d));hits.append(b)});if(!hits.children.length)hits.append(el('p','','No one by that name yet')).className};
+q.onkeydown=e=>{if(e.key==='Enter')hits.querySelector('.cur')?.click();else if(e.key==='Escape'){q.value='';clean();q.blur()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cur=Math.max(0,Math.min(hits.children.length-1,cur+(e.key==='ArrowDown'?1:-1)));[...hits.children].forEach((b,i)=>b.classList.toggle('cur',i===cur));hits.children[cur]?.scrollIntoView({block:'nearest'})}e.stopPropagation()};
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='/'){e.preventDefault();q.focus()}else if(e.key==='Escape')close();else if(e.key==='+'||e.key==='=')zoom(1.25);else if(e.key==='-')zoom(.8);else if(sel&&e.key.startsWith('Arrow')){e.preventDefault();let t;if(e.key==='ArrowUp')t=parents(sel)[0];else if(e.key==='ArrowDown')t=kidsOf(sel)[0];else{const r=vis().filter(a=>a.ty===sel.ty).sort((a,b)=>a.tx-b.tx);t=r[r.indexOf(sel)+(e.key==='ArrowRight'?1:-1)]}if(t)pick(t)}});
+const pts=new Map;let start=null;
+const drop=()=>{pts.clear();stage.classList.remove('drag')};addEventListener('blur',drop);document.addEventListener('visibilitychange',drop);
+stage.addEventListener('pointerdown',e=>{if(e.button)return;if(e.isPrimary)drop();pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1){moved=false;start=[e.clientX,e.clientY]}clean()});
+addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;if(e.pointerType==='mouse'&&!(e.buttons&1)){drop();return}const n=[e.clientX,e.clientY];
+ if(pts.size===1){if(!moved&&Math.hypot(n[0]-start[0],n[1]-start[1])<6)return;if(!moved){moved=true;stage.classList.add('drag');fly=null;anchor=null}cam.x+=n[0]-o[0];cam.y+=n[1]-o[1]}
+ else{moved=true;const z=[...pts].find(([i])=>i!==e.pointerId)[1],a=Math.hypot(o[0]-z[0],o[1]-z[1]),b=Math.hypot(n[0]-z[0],n[1]-z[1]);cam.x+=(n[0]-o[0])/2;cam.y+=(n[1]-o[1])/2;if(a>5)zoom(b/a,(n[0]+z[0])/2,(n[1]+z[1])/2)}
+ pts.set(e.pointerId,n);tick()});
+const up=e=>{if(pts.delete(e.pointerId)&&!pts.size){stage.classList.remove('drag');if(!moved&&e.type==='pointerup'&&!e.target.closest?.('button')&&stage.contains(e.target))close()}};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+stage.addEventListener('wheel',e=>{e.preventDefault();const mouse=e.deltaMode||(!e.deltaX&&Math.abs(e.deltaY)>=80);if(e.ctrlKey||mouse)zoom(Math.exp(-(e.deltaMode?e.deltaY*30:e.deltaY)*(mouse?.0018:.01)),e.clientX,e.clientY);else{fly=null;cam.x-=e.deltaX;cam.y-=e.deltaY;tick()}},{passive:false});
+stage.addEventListener('dblclick',e=>{if(!e.target.closest('button'))zoom(1.6,e.clientX,e.clientY)});
+const mm=e=>{if(!e.buttons||!mb)return;const r=map.getBoundingClientRect();fly=null;cam.x=VW()/2-(e.clientX-r.left-mb.ox)/mb.k*cam.k;cam.y=VH()/2-(e.clientY-r.top-mb.oy)/mb.k*cam.k;tick()};map.onpointerdown=mm;map.onpointermove=mm;
+const ro=new ResizeObserver(()=>{size();tick()});
+const hot=self.claude?.hot;hot?.snapshot?.(()=>({k:2,o:[...open],c:{...cam},s:sel?key(sel):null,v:key(view)}));
+const key=q=>q.u.id+'#'+q.i,byKey=k=>P.find(q=>key(q)===k);
+function begin(d){size();if(d?.c&&d.k===2){open=new Set(d.o);view=byKey(d.v)||WILL;Object.assign(cam,d.c);relayout();const q0=d.s&&byKey(d.s);if(q0)pick(q0)}
+ else{relayout();const c=bounds([WILL]);cam.k=1;cam.x=VW()/2-c.x-W/2;cam.y=VH()/2-c.y;go(small()?[...me.ps,WILL,...jim.ps,...rob.ps,WILL,...gH.ps]:vis(),1,small()?.42:.3)}ro.observe(stage)}
+if(hot?.ready)hot.ready(begin);else begin(hot?.data);
+self.__t={P,open:()=>open,vis};
+}</script></body></html>
