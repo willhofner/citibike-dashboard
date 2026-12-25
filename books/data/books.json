@@ -1,12 +1,12 @@
 {
- "generated": "2026-12-15T07:11:06.923278+00:00",
+ "generated": "2026-12-25T16:56:31.638688+00:00",
  "source": "goodreads widget user 142098266",
  "summary": {
   "totalBooks": 58,
   "totalPages": 17850,
   "avgRating": 3.5,
   "fiveStars": 6,
-  "toRead": 85,
+  "toRead": 86,
   "currentlyReading": 0
  },
  "books": [
@@ -941,6 +941,24 @@
  ],
  "currentlyReading": [],
  "toRead": [
+  {
+   "id": 17994,
+   "title": "The Code Book: The Science of Secrecy from Ancient Egypt to Quantum Cryptography",
+   "author": "Simon Singh",
+   "pages": 432,
+   "isbn": "0385495323",
+   "rating": 0,
+   "review": null,
+   "dateRead": null,
+   "dateAdded": "2026-12-25",
+   "yearPublished": 1999,
+   "avgRating": 4.3,
+   "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1403181687l/17994._SY475_.jpg",
+   "link": "https://www.goodreads.com/review/show/9208318723",
+   "shelves": [
+    "to-read"
+   ]
+  },
   {
    "id": 52309,
    "title": "The Autobiography of Benjamin Franklin",
