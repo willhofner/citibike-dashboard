@@ -4,7 +4,7 @@ const D=window.FTDATA,by=new Map(D.people.map(p=>[p.id,p])),keyed=new Map;D.peop
 // Four people have a birth record that says only "Germany" in their story. Put it on the person so every screen says the same.
 D.people.forEach(p=>{if(p.stub||p.bp||!p.eu)return;const b=(D.stories[p.key]?.steps||[]).find(s=>s.k==='born');if(b&&b.y===p.bd&&b.place===p.eu){p.bp=p.eu;p.ctry=p.eu}});
 const HEX={S:'#ff9a85',H:'#86cdf5',W:'#ffd25e',R:'#c9a9ff'},FAM={S:'Smith',H:'Hofner',W:'Winner',R:'Sanders'};
-const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;for(const x of k)if(x!==null&&x!==undefined&&x!==false)e.append(x);return e};
+const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;for(const x of k)if(x!==null&&x!==undefined&&x!==false&&x!=='')e.append(x);return e};
 const svg=d=>{const t=document.createElement('template');t.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;return t.content.firstChild};
 const ICON={home:'<path d="M3 11l9-8 9 8M5 9.5V21h14V9.5"/>',family:'<rect x="8" y="2.5" width="8" height="6" rx="2"/><rect x="2" y="15.5" width="8" height="6" rx="2"/><rect x="14" y="15.5" width="8" height="6" rx="2"/><path d="M12 8.5V12M6 15.5V12h12v3.5"/>',born:'<path d="M12 21.5s7-6.6 7-12a7 7 0 10-14 0c0 5.4 7 12 7 12z"/><circle cx="12" cy="9.5" r="2.6"/>',records:'<path d="M6 2.5h9l4 4v15H6z"/><path d="M9.5 11h6M9.5 15h6M15 2.5v4h4"/>',find:'<circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5.5 5.5"/>',back:'<path d="M15 4l-8 8 8 8"/>',next:'<path d="M9 5l7 7-7 7"/>',up:'<path d="M5 15l7-7 7 7"/>',down:'<path d="M5 9l7 7 7-7"/>',close:'<path d="M5 5l14 14M19 5L5 19"/>'};
 const icon=n=>svg(ICON[n]);
