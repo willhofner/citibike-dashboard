@@ -104,7 +104,7 @@ h1{margin:0;font-size:34px;line-height:1.05;letter-spacing:-.02em;pointer-events
 <div id="bar"><button class="z" id="zi" aria-label="Zoom in">+</button><button class="z" id="zo" aria-label="Zoom out">−</button><button id="fit">Fit</button></div>
 <section id="menu" hidden aria-label="Menu"><h3>Quick views</h3><div class="gr"><button id="all">Everyone</button><button id="line">Direct line only</button><button id="ger">Back to Europe</button><button id="home">Find me</button></div>
 <h3>Show on each person</h3><div class="gr"><button id="nee" aria-pressed="true">Maiden names</button><button id="yrs" aria-pressed="true">Years</button></div>
-<h3>What things mean</h3><ul id="key"><li><i class="un"></i>Dashed edge: not confirmed yet</li><li><i class="im"></i>Navy strip: from Europe</li><li><i class="e">🚢</i>Came over from Europe</li><li><i class="e">📷</i>Has a photo</li><li><i class="e">📜</i>Has a church record</li><li><i class="e">⚓</i>Has a ship story</li><li><i class="e d"><u></u><u class="on"></u><u></u></i>Tap a family name to switch: everyone, all direct ancestors, then your direct line from 3× great-grandparents down</li></ul>
+<h3>What things mean</h3><ul id="key"><li><i class="un"></i>Dashed edge: not confirmed yet</li><li><i class="im"></i>Navy strip: from Europe</li><li><i class="e">🚢</i>Came over from Europe</li><li><i class="e">📷</i>Has a photo</li><li><i class="e">📜</i>Has a church record</li><li><i class="e">⚓</i>Has a ship story</li><li><i class="e d"><u></u><u class="on"></u><u></u></i>Tap a family name to switch: your direct line from 3× great-grandparents down, everyone in the family, then your direct line all the way back</li></ul>
 <h3>More</h3><div class="gr"><button id="miss">Names to find</button><button id="noted">Noteworthy people</button><button hidden id="srcb">Sources</button></div></section>
 <canvas id="map" aria-label="Overview map"></canvas>
 <aside id="card" hidden aria-live="polite"></aside>
@@ -564,18 +564,18 @@ const sources=$('srcb').onclick=()=>{sel=null;paint();const b=sheet('Sources','W
 const missing=$('miss').onclick=()=>{sel=null;paint();const l=P.filter(q=>q.gap||q.nf||!q.l||q.gray),b=sheet('Names to find','Ask at the next family dinner','#fff');
  if(LOOSE.length){b.append(el('h3','','Not on the tree yet'));LOOSE.forEach(a=>{const c=el('div','who');c.append(el('b','',a.n),el('span','',a.d));b.append(c)})}
  for(const[t,f]of[['Missing people or first names',q=>q.gap||q.nf],['Missing last names',q=>!q.gap&&!q.l],['Still to confirm',q=>!q.gap&&q.gray]]){b.append(el('h3','',t));l.filter(f).forEach(q=>{const a=parents(q)[0];b.append(mkb('c',name(q)+(q.gap&&a?' of '+name(a):''),()=>pick(q,1)))})}tick()};
-// each family button steps through: everyone, all direct ancestors, direct line from 3x great-grandparents down
+// each family button steps through: direct line from 3x great-grandparents down (the default), everyone, all direct ancestors
 const FAMS=[gS,gH,gW,gR].map(g=>{const f=g.gg,above=[...DIR].filter(([n])=>{let k=n,i=0;while(DIR.has(k)&&k!==g&&i++<20)k=DIR.get(k).u;return k===g&&n!==g&&n!==jo}),ups=above.map(([,q])=>upK(q)),
   tg=new Set(TG.map(t=>t.n)),low=[],walk=n=>{if(tg.has(n))low.push(n.id);n.kids.forEach(walk)};walk(g);if(f==='W')low.push(viv.id);if(f==='R')low.push(dav.id);
   const side=above.map(([n])=>n).filter(n=>tg.has(n)).map(n=>n.id),all=[...new Set([...ups,...low,...side])];
-  const st=[{t:'everyone',on:new Set(all)},{t:'direct ancestors only',on:new Set(ups)},{t:'direct line from 3× great-grandparents down',on:new Set(above.filter(([n])=>n.row>=-2).map(([,q])=>upK(q)))}].filter((a,i,l)=>l.findIndex(b=>[...a.on].sort().join()===[...b.on].sort().join())===i);
+  const st=[{t:'direct line, 3× great-grandparents and below',on:new Set(above.filter(([n])=>n.row>=-2).map(([,q])=>upK(q)))},{t:'everyone in the family',on:new Set(all)},{t:'direct line, all the way back',on:new Set(ups)}];
   const b=mkb('','',()=>{const c=F.set()?F.cur:-1,n=st[c<0?(F.at()===0?1:0):(c+1)%st.length],top=g.dp.u,mate=FAMS.find(o=>o!==F&&o.g.dp.u===top);need_(g);
     // aunts, uncles and cousins belong to two families, so they stay if the other one is showing everyone
     n.on.has(g.id)||mate.set()&&mate.st[mate.cur].on.has(mate.g.id)?open.add(top.id):open.delete(top.id);all.forEach(x=>n.on.has(x)?open.add(x):open.delete(x));F.cur=st.indexOf(n);close();relayout();
     const ps=P.filter(q=>q.v&&(q.u===g||q===g.dp||q.fam.length===1&&q.fam[0]===f||spouses(q).some(s=>s.fam.length===1&&s.fam[0]===f)));go([...ps,...(n.on.has(g.id)?[]:[...top.ps,...me.ps,WILL])]);say(FN[f]+': '+n.t)});
   const F={g,f,b,st,cur:-1,m:a=>all.every(x=>open.has(x)===a.on.has(x)),set:()=>F.cur>=0&&F.m(st[F.cur]),at:()=>F.set()?F.cur:st.findIndex(F.m)},d=el('i','dots');st.forEach(()=>d.append(el('u')));b.append(el('span','',FN[f]),d);b.style.background=HEX[f];b.title='Tap to switch: '+st.map(a=>a.t).join(', then ');$('fam').append(b);return F});
 const dots=()=>FAMS.forEach(F=>{const i=shown(F.g)?F.at():-1;[...F.b.lastChild.children].forEach((u,k)=>u.className=k===i?'on':'');F.b.setAttribute('aria-label',FN[F.f]+(i<0?'':', showing '+F.st[i].t)+'. Tap to switch')});
-self.__dots=dots;const sayE=el('div');sayE.id='say';sayE.setAttribute('role','status');document.body.append(sayE);let sayT=0;
+self.__dots=dots;open=new Set([me.id,...FAMS.flatMap(F=>[...F.st[0].on])]);FAMS.forEach(F=>{F.cur=0;need_(F.g)});const sayE=el('div');sayE.id='say';sayE.setAttribute('role','status');document.body.append(sayE);let sayT=0;
 const say=t=>{sayE.textContent=t;sayE.style.bottom=innerHeight-$('bar').getBoundingClientRect().top+12+'px';sayE.className='on';clearTimeout(sayT);sayT=setTimeout(()=>sayE.className='',2600)};
 const q=$('q'),hits=$('hits');let cur=0,list=[];
 const clean=()=>{hits.replaceChildren();list=[]};
