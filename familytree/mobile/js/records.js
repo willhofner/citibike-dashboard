@@ -33,6 +33,7 @@ function chipRow(items,get,set,label){const c=el('div','chips');c.setAttribute('
 function gallery(box){
  const used=el('section','records-used'),jump=el('button','btn on-dk','See everything we used');jump.onclick=()=>used.scrollIntoView();
  const g=el('div'),draw=()=>g.replaceChildren(...GR.map(([t,d,f])=>{const l=RECS.filter(r=>f(r)&&hit(r));return l.length?el('section','records-grp',el('h2','',t),el('p','records-sub',d),el('div','records-cards',...l.map(card))):null}).filter(Boolean));
+ if(FTG.G.pics.length)box.append(el('h2','','Photos and records'),el('p','records-sub','Old photos, census pages, clippings and ship lists with our family in them. Tap one to see it up close.'),FTG.wall(),el('h2','','Church books'));
  box.append(el('p','records-lead','Old church books and faces from our family. The red outlines show the entries we found. Tap a page to read it up close.'),chipRow(CH,()=>st.f,v=>{st.f=v;draw()},'Show'),g,used);draw();
  box.querySelector('.records-lead').after(jump);sources(used)}
 

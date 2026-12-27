@@ -1,5 +1,6 @@
 // Shared pieces for the phone view. Each screen lives in its own file and registers itself with FT.screen().
 (()=>{
+{const by=new Map(window.FTDATA.people.map(p=>[p.id,p]));for(const[i,o]of Object.entries(FTPICS.facts||{})){const p=by.get(+i);if(p){const{note,rn,...z}=o;Object.assign(p,z);if(rn)p.note=rn;if(note)p.note=[p.note,note].filter(Boolean).join(' ')}}FTG.names=Object.fromEntries(window.FTDATA.people.filter(p=>!p.stub).map(p=>[p.id,p.n]));FTG.link=i=>'#/person/'+i}
 const D=window.FTDATA,by=new Map(D.people.map(p=>[p.id,p])),keyed=new Map;D.people.forEach(p=>{if(p.key&&!keyed.has(p.key))keyed.set(p.key,p)});
 // Four people have a birth record that says only "Germany" in their story. Put it on the person so every screen says the same.
 D.people.forEach(p=>{if(p.stub||p.bp||!p.eu)return;const b=(D.stories[p.key]?.steps||[]).find(s=>s.k==='born');if(b&&b.y===p.bd&&b.place===p.eu){p.bp=p.eu;p.ctry=p.eu}});
@@ -12,12 +13,12 @@ const fill=p=>p.fam.length?(p.fam.length===1?HEX[p.fam[0]]:`linear-gradient(100d
 const recs=new Map(D.records.map(r=>[r.id,r])),story=p=>D.stories[p.key]||null;
 // church records (and the two portraits) tied to a person, straight from their story
 const recordsOf=p=>[...new Set((story(p)?.steps||[]).map(s=>s.rec).filter(r=>recs.has(r)))].map(r=>recs.get(r));
-const portraitOf=p=>{if(p.ph?.i)return'/familytree/img/'+p.ph.i;const i=(story(p)?.steps||[]).find(s=>s.img)?.img;return i?'/familytree/sources/img/'+i:''};
+const portraitOf=p=>{if(p.ph?.i)return'/familytree/img/'+p.ph.i;const i=(story(p)?.steps||[]).find(s=>s.img)?.img;if(i)return'/familytree/sources/img/'+i;const g=FTG.face(p.id);return g?FTG.DIR+g.s:''};
 // who the picture came from, and the page it's on
-const photoFrom=p=>{if(p.ph?.i)return{c:p.ph.c,u:p.ph.u};const i=portraitOf(p),r=i&&D.records.find(r=>!r.poly&&i.endsWith('/'+r.id+'.webp'));return r?{c:r.ch,u:r.url}:null};
+const photoFrom=p=>{if(p.ph?.i)return{c:p.ph.c,u:p.ph.u};const i=portraitOf(p),r=i&&D.records.find(r=>!r.poly&&i.endsWith('/'+r.id+'.webp'));if(r)return{c:r.ch,u:r.url};const g=i&&FTG.face(p.id);return g?{c:g.cr,u:g.u}:null};
 // one picture of a couple belongs to both of them; FACE says where each face is so small pictures show the right one
 const FACE={'anton-carolina.webp':{f:[24,17],m:[70,15]}},sharing=p=>p.ph?.i?D.people.filter(q=>q.ph?.i===p.ph.i):[p];
-const face=p=>{const m=el('img'),f=FACE[p.ph?.i]?.[p.g];m.src=portraitOf(p);m.alt='';m.loading='lazy';m.decoding='async';if(f)Object.assign(m.style,{objectPosition:'50% 0',transformOrigin:f[0]+'% '+f[1]*1.5+'%',transform:'scale(2.3)'});return m};
+const face=p=>{const m=el('img'),f=FACE[p.ph?.i]?.[p.g];const gt=FTPICS.faces?.[p.id];m.src=gt?FTG.DIR+gt:portraitOf(p);m.alt='';m.loading='lazy';m.decoding='async';if(f&&!gt)Object.assign(m.style,{objectPosition:'50% 0',transformOrigin:f[0]+'% '+f[1]*1.5+'%',transform:'scale(2.3)'});return m};
 // tap a photo to see it full screen
 const viewPhoto=p=>{const d=el('dialog','view'),i=el('img'),x=el('button','view-x',icon('close')),c=photoFrom(p),w=sharing(p),t=el('div','view-t',el('b','',w.length>1?w.map(q=>q.n).join(' and '):p.n));i.src=portraitOf(p);i.alt='Photo of '+w.map(q=>q.n).join(' and ');x.type='button';x.setAttribute('aria-label','Close the photo');
  if(p.yr&&w.length<2)t.append(el('span','',p.yr));if(c){const a=el('a','',c.c);a.href=c.u;a.target='_blank';a.rel='noopener';t.append(el('small','','Photo: ',a))}d.setAttribute('aria-label','Photo of '+p.n);
@@ -25,7 +26,7 @@ const viewPhoto=p=>{const d=el('dialog','view'),i=el('img'),x=el('button','view-
 const shipOf=p=>(story(p)?.steps||[]).find(s=>s.ship)?.ship||'';
 const get=i=>by.get(+i),rels=(p,k)=>p[k].map(get).filter(Boolean);
 const avatar=p=>{const a=el('span','av'+(p.sure?'':' unc')),i=portraitOf(p);a.style.background=fill(p);if(i){a.append(face(p));a.classList.remove('unc')}else a.textContent=p.stub?'+':((p.f[0]||'')+(p.l[0]||'')).toUpperCase();a.setAttribute('aria-hidden','true');return a};
-const badges=p=>{const b=el('span','bg'),add=(e,t)=>{const s=el('span','',e);s.title=t;s.setAttribute('role','img');s.setAttribute('aria-label',t);b.append(s)};if(portraitOf(p))add('📷','Has a photo');if(recordsOf(p).length)add('📜','Has a church record');if(p.came)add('🚢','Came over from Europe');return b};
+const badges=p=>{const b=el('span','bg'),add=(e,t)=>{const s=el('span','',e);s.title=t;s.setAttribute('role','img');s.setAttribute('aria-label',t);b.append(s)};if(portraitOf(p))add('📷','Has a photo');if(recordsOf(p).length||FTG.rec(p.id))add('📜','Has an old record');if(p.came)add('🚢','Came over from Europe');return b};
 // one wording everywhere for people and records we aren't sure about
 const relOf=p=>p.sure?p.rel:'Likely '+p.rel[0].toLowerCase()+p.rel.slice(1);
 const kinOf=r=>r.g==='san'?[r.kin.replace(/\.?\s*(Not confirmed as ours|Probably not ours)\.?/i,''),'Probably not our family'].filter(Boolean).join('. '):r.kin.replace(/^Will’s /,r.sure?'Your ':'Likely your ');

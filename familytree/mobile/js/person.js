@@ -33,7 +33,7 @@ function sourcesFor(p){
  return[...all.values()].filter(s=>FT.srcOf({id:p.id,src:[s.u]}).length)}
 
 function header(p,s){
- const c=el('header','card person-head'+(p.sure?'':' person-unc')),pic=p.ph||s?FT.portraitOf(p):'',tx=el('div','person-id');c.style.background=FT.fill(p);
+ const c=el('header','card person-head'+(p.sure?'':' person-unc')),pic=FT.portraitOf(p),tx=el('div','person-id');c.style.background=FT.fill(p);
  if(pic){const m=el('img','person-pic'),b=el('button','person-picb',m),w=FT.sharing(p);m.onload=()=>{if(m.naturalWidth<300)b.classList.add('small');else if(m.naturalHeight>m.naturalWidth*1.4)b.classList.add('tall')};m.src=pic;m.alt='Photo of '+w.map(q=>q.n).join(' and ');b.type='button';b.setAttribute('aria-label','See the photo of '+p.n+' full screen');b.onclick=()=>FT.viewPhoto(p);c.append(b)}
  tx.append(el('h2','',p.n),el('p','person-rel',p.rel));
  const names=[];
@@ -122,6 +122,7 @@ FT.screen('person',{tab:'family',title:i=>FT.get(i)?.n||'Not found',render(box,i
  // two of their kids are both in Will's line, so he comes from them twice
  const twice=FT.kids(p).filter(q=>q.direct);if(p.direct&&twice.length>1)box.append(el('section','card pad person-note',el('h3','','You come from '+first(p)+' twice'),el('p','','Two of '+({m:'his',f:'her'}[p.g]||'their')+' kids are both your ancestors: '+list(twice.map(q=>q.n))+'.')));
  const grave=FT.gravePart?.(p,clean),trip=FT.tripPart?.(p);
+ const gp=p.stub?[]:FTG.of(p.id);if(gp.length)box.append(h('Photos and records'),FTG.grid(gp));
  box.append(...evidence(p,s),...born(p,s,clean),...life(p,s),...(trip?[h('The trip over'),trip]:[]),...(grave?[h('Buried'),grave]:[]));
  if(s&&p.note)box.append(el('section','card pad person-note',el('h3','','Good to know'),el('p','',p.note)));
  box.append(...family(p),...sources(p));
