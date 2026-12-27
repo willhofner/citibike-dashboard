@@ -3,7 +3,7 @@
 .minimap>svg>g:first-child{opacity:0;transition:opacity .35s}.minimap.ready>svg>g:first-child{opacity:1}
 .minimap path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
 .minimap .minimap-land{fill:#1f4d38;stroke:#4d8468;stroke-width:1}.minimap .minimap-lake{fill:#0d3040;stroke:#4d8468;stroke-width:.8}.minimap .minimap-ln{stroke:#86b59c;stroke-width:1;opacity:.6}.minimap .minimap-co{stroke:#86b59c;stroke-width:1;opacity:.28}
-.minimap .minimap-rt{stroke-width:3.5}.minimap .minimap-rt.dash{stroke-dasharray:1 9;stroke-width:4}
+.minimap .minimap-rt{stroke-width:3.5}.minimap .minimap-rt.dash{stroke-dasharray:7 8;stroke-width:3.2}.minimap .minimap-rt.dim{opacity:.35}.minimap .minimap-rt.on{stroke-width:5}
 .minimap-refs,.minimap-pins{position:absolute;inset:0;pointer-events:none}
 .minimap-refs span,.minimap-ship,.minimap-pin{position:absolute;left:0;top:0}
 .minimap-refs b{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:14px;font-weight:500;line-height:20px;color:#b9d6c5;text-shadow:0 0 3px #0d3040,0 0 3px #0d3040}

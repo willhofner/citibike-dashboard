@@ -5,8 +5,8 @@ const ORDER=['christopher','gertrud','wedding-1771','johann-1772','wedding-1797'
 const at=r=>{const i=ORDER.indexOf(r.id);return i<0?99:i},RECS=[...D.records].sort((a,b)=>at(a)-at(b));
 const maybe=r=>r.g==='san',what=r=>r.photo||!r.poly?'photo':/wedding/i.test(r.t)?'wedding':'baptism';
 const famOf=r=>maybe(r)?'san':r.g!=='eil'?'boe':/^christina/.test(r.id)?'hol':'eil';
-const kin=r=>maybe(r)?r.kin.replace(/\.?\s*Not confirmed as ours/,''):r.kin.replace(/^Will’s/,'Your');
-const tag=r=>maybe(r)?el('span','tag','Not confirmed yet'):r.sure?null:el('span','tag','Likely');
+const kin=r=>maybe(r)?r.kin.replace(/\.?\s*(Not confirmed as ours|Probably not ours)\.?/i,''):r.kin.replace(/^Will’s/,'Your');
+const tag=r=>maybe(r)?el('span','tag','Probably not ours'):r.sure?null:el('span','tag','Likely');
 const kind=r=>what(r)==='photo'?'Portrait photo':/typed/i.test(r.kind)?'Typed copy of the church book':'The original handwriting';
 const town=n=>Object.keys(D.places).find(k=>D.places[k].n===n.split(',')[0]);
 const inStory=(p,r)=>(FT.story(p)?.steps||[]).some(s=>s.rec===r.id||s.img===r.id+'.webp');
@@ -21,9 +21,9 @@ const outside=(t,u)=>{const a=el('a','',t);a.href=u;a.target='_blank';a.rel='noo
 
 // ---------- gallery ----------
 const st={f:'all',q:'',fam:'',ty:'',more:false};
-const CH=[['all','All'],['baptism','Baptisms'],['wedding','Weddings'],['photo','Photos'],['boe','Boerger'],['eil','Eilerman'],['hol','Holscher'],['san','Maybe Sanders']];
+const CH=[['all','All'],['baptism','Baptisms'],['wedding','Weddings'],['photo','Photos'],['boe','Boerger'],['eil','Eilerman'],['hol','Holscher'],['san','Other Sanders']];
 const hit=r=>st.f==='all'||what(r)===st.f||famOf(r)===st.f;
-const GR=[['The Boergers of Damme','Two faces, and four pages that go back to 1771.',r=>famOf(r)==='boe'],['The Eilermans and Holschers of Ostbevern','The real pages, in the original handwriting.',r=>/eil|hol/.test(famOf(r))],['Might be our Sanders family','Not confirmed. These five kids had the same parents in Alfhausen, Germany. One of them, Hermann, left for America in 1837. But no record ties them to Fred Sanders, so they aren’t on the tree.',maybe]];
+const GR=[['The Boergers of Damme','Two faces, and four pages that go back to 1771.',r=>famOf(r)==='boe'],['The Eilermans and Holschers of Ostbevern','The real pages, in the original handwriting.',r=>/eil|hol/.test(famOf(r))],['Probably not our Sanders after all','We once thought these five kids might be Fred Sanders’s family. They had the same parents in Alfhausen, Germany, and one of them, Hermann, left for America in 1837. But Fred was born in Cincinnati, and a well-researched family tree names his parents as Theodore Sanders and Mary Ann Broerman. So these five aren’t on the tree.',maybe]];
 function card(r){const a=el('a','card records-card'+(maybe(r)?' records-maybe':''));a.href='#/records/'+r.id;
  if(what(r)==='photo'){const m=el('img','records-face');m.src=IMG+r.id+'.webp';m.alt='Portrait of '+r.t;m.width=r.w;m.height=r.h;m.loading='lazy';a.classList.add('records-photo');a.append(m)}
  else{const[x0,y0,x1,y1]=box4(r),w=Math.min(r.w,x1+40)-Math.max(0,x0-40),k=Math.max(358/w,Math.min(.62,54/(y1-y0))),W=Math.round(w*k),h=Math.min(r.h,Math.max((y1-y0)+90,215/k)),s=slip(r,w/h),strip=el('span','records-strip',s);s.style.width=`max(100%,${W}px)`;a.append(strip);
@@ -86,7 +86,7 @@ function reader(box,id){
   history.replaceState(history.state,'','#/records/'+r.id);document.getElementById('ttl').textContent=title(r.id);document.title=title(r.id)+' · Hofner Sanders family';
   mode=ph?'whole':'entry';sheetTo(open,false)}
  function fill(ph){const h=t=>el('h3','',t),[m,rest]=whose(r);
-  body.replaceChildren(h(ph?'About '+(r.id==='gertrud'?'her':'him'):'What it says'),el('p','',r.say),h(maybe(r)?'Is this our family?':'How we know it’s ours'),el('p','',r.how));
+  body.replaceChildren(...[h(ph?'About '+(r.id==='gertrud'?'her':'him'):'What it says'),el('p','',r.say),h(maybe(r)?'Is this our family?':'How we know it’s ours'),maybe(r)&&el('p','','Probably not. Fred Sanders was born in Cincinnati, and a well-researched family tree gives him other parents.'),el('p','',r.how)].filter(Boolean));
   if(m.length)body.append(h(m.length>1?'Whose page it is':'Who it is'),el('div','list',...m.map(row)));
   if(rest.length)body.append(h('Their family'),el('div','list',...rest.map(row)));
   const p=ph?m[0]:null,key=ph?p?.pk:town(r.pl),nm=ph?p?.bp||'Birthplace not known yet':r.pl;

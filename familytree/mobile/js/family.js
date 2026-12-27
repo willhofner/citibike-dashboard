@@ -40,6 +40,7 @@ function focus(p){const c=el('section','card family-me'),i=FT.portraitOf(p);c.st
  c.append(el('h2','',p.n));if(p.nee)c.append(el('p','','Last name at birth: '+p.nee));if(p.aka)c.append(el('p','','Called '+p.aka));
  c.append(el('p','family-rel',p===me?'You start here':p.rel));if(p.yr)c.append(el('p','family-yr',p.yr));if(pl)c.append(pl);
  if(!p.sure)c.append(el('span','tag','Not confirmed yet'));
+ if(p.direct&&FT.kids(p).filter(k=>k.direct).length>1)c.append(el('p','family-twice','You come from '+(p.g==='f'?'her':'him')+' twice, through '+FT.kids(p).filter(k=>k.direct).map(k=>k.f).join(' and ')+'.'));
  if(p.stub)c.append(el('p','','Not named in the tree yet.'));
  else{const k=pills(p);if(k)c.append(k);const a=el('a','btn',FT.story(p)?'Read the full story':'More about '+p.f);a.href='#/person/'+p.id;c.append(a)}
  return c}
@@ -62,17 +63,19 @@ function one(box,p){const from=shown;shown=p.id;last=p.id;box.append(tabs(0));
  s.append(up,el('div','family-pair'+(pills(p)?' tall':''),focus(p),!!sp.length&&el('div','family-sps',...sp.map(partner))));
  const pp=papers(p);if(pp)s.append(pp);
  const kids=sorted(FT.kids(p)),sib=FT.siblings(p);
- if(kids.length)s.append(people(kids.length===1&&!kids[0].stub?'Their child':'Their kids',kids));
+ // with more than one partner, say whose kids they are when the tree knows
+ const set=sp.length>1&&kids.some(k=>k.pa.length>1)?[...sp.map(q=>['Kids with '+q.f,kids.filter(k=>k.pa.includes(q.id))]),['Their kids',kids.filter(k=>!sp.some(q=>k.pa.includes(q.id)))]]:[[kids.length===1&&!kids[0].stub?'Their child':'Their kids',kids]];
+ set.forEach(([t,l])=>{if(l.length)s.append(people(t,l))});
  if(sib.length){const par=FT.parents(p)[0],order=par.ki.map(get);s.append(people('Brothers and sisters',sorted([...new Set([...order,...sib,p])]),p))}
 }
 function gens(box){box.append(tabs(1),el('p','family-intro','Will’s own line, from his parents back.'));
  const ch=el('div','chips'),list=el('div','family-gens'),all=FT.direct().filter(p=>p!==me);
  const draw=()=>{list.replaceChildren();[...new Set(all.map(p=>p.row))].sort((a,b)=>b-a).forEach(r=>{const g=all.filter(p=>p.row===r),l=g.filter(p=>!fam||p.fam.includes(fam));if(!l.length)return;
    const d=el('details'),s=el('summary','',el('span','',el('b','',GEN(r)),el('small','',fam?l.length+(l.length===1?' person':' people'):g.length+' of '+2**(3-r)+' found')),icon('down'));d.open=open.has(r);d.ontoggle=()=>d.open?open.add(r):open.delete(r);
-   d.append(s,el('div','list',...l.map(who)));list.append(d)})};
+   const L=el('div','list'),fill=()=>{if(d.open&&!L.childElementCount)L.append(...l.map(who))};fill();d.addEventListener('toggle',fill);d.append(s,L);list.append(d)})};
  [['','Everyone'],...Object.entries(FAM)].forEach(([k,t])=>{const b=el('button','chip',t);b.style.setProperty('--c',HEX[k]||'var(--pale)');b.setAttribute('aria-pressed',fam===k);b.onclick=()=>{fam=k;ch.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};ch.append(b)});
  box.append(ch,list);draw()}
-function who(p){const kid=FT.kids(p).find(k=>k.direct),a=link(p,'family-who-a',avatar(p),el('span','tx',el('b','',p.n),kid&&el('small','',pos(kid===me?'Will':kid.n)+(p.g==='m'?' dad':' mom')),when(p)&&el('small','',when(p)),born(p,1))),k=pills(p);
+function who(p){const ks=FT.kids(p).filter(k=>k.direct),kid=ks[0],a=link(p,'family-who-a',avatar(p),el('span','tx',el('b','',p.n),kid&&el('small','',(ks.length>1?pos(ks.slice(0,-1).map(k=>k.n).join(', '))+' and '+pos(ks.at(-1).n):pos(kid===me?'Will':kid.n))+(p.g==='m'?' dad':' mom')),when(p)&&el('small','',when(p)),born(p,1))),k=pills(p);
  return strip(el('div','family-who',a,k),p)}
 FT.screen('family',{tab:'family',title:a=>{const p=a===GENS?null:get(a);return p&&p!==me&&!p.stub?pos(p.f)+' family':'Family'},render(box,a){if(a===GENS)return gens(box);one(box,(a&&get(a))||me)}});
 })();

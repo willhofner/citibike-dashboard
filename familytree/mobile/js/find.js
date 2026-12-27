@@ -25,11 +25,12 @@ const fullName=p=>p.real?(p.l&&!flat(p.real).endsWith(flat(p.l))?p.real+' '+p.l:
 const PEOPLE=real.map(p=>entry(p,[p.n,0],[p.nee,.4,'nee'],[p.aka,.4,'aka'],[p.real,.6,'real'],[p.yr+' '+p.bd,3,'',true],[aunt.test(p.rel)?'':p.rel,3,'',true]));
 const bornAt={};real.forEach(p=>{if(p.pk)(bornAt[p.pk]=bornAt[p.pk]||[]).push(p)});
 const placeName=k=>D.places[k].full||D.places[k].n;
-const PLACES=Object.keys(D.places).filter((k,i,a)=>!D.places[k].stop||!a.some(j=>!D.places[j].stop&&D.places[j].n===D.places[k].n)).map(k=>entry(k,[D.places[k].n,0],[placeName(k),1],[{de:'Germany',hu:'Hungary',oh:'Ohio',il:'Illinois'}[D.places[k].r],1]));
+const PLACES=Object.keys(D.places).filter((k,i,a)=>!D.places[k].stop||!a.some(j=>!D.places[j].stop&&D.places[j].n===D.places[k].n)).map(k=>entry(k,[D.places[k].n,0],[placeName(k),1],[FT.placeLand(k),1]));
 const RECS=D.records.map(r=>entry(r,[r.t,0],[r.pl,1],[r.yr,1,'',true],[[].concat(r.p||[]).join(' '),1],[r.kin+' '+(r.say||''),4,'',true]));
+const YARDS=[...FT.cemeteries().values()].map(c=>entry('g:'+c.k,[c.n,.5],[c.t,1.5],['cemetery',2]));PLACES.push(...YARDS);
 const recUrls=new Set(D.records.map(r=>r.url)),SRCS=D.sources.filter(s=>!recUrls.has(s.u)).map(s=>entry(s,[s.t,0],[s.w,.5],[s.y,1],[s.d,3,'',true]));
 // ---- filters: "show only" chips all have to be true; families and generations widen within their own row
-const TRAIT=[['rec','Has a church record',p=>churchOf(p).length>0],['photo','Has a photo',p=>!!FT.portraitOf(p)],['came','Came over',p=>!!p.came],['eu','From Europe',p=>!!p.eu],['unsure','Not confirmed yet',p=>!p.sure]];
+const TRAIT=[['rec','Has a church record',p=>churchOf(p).length>0],['photo','Has a photo',p=>!!FT.portraitOf(p)],['came','Came over',p=>!!p.came],['grave','Grave known',p=>!!FT.graveOf(p)],['eu','From Europe',p=>!!p.eu],['unsure','Not confirmed yet',p=>!p.sure]];
 const GENS=[...new Set(real.map(p=>p.row))].sort((a,b)=>b-a),pass=(p,s)=>s.traits.every(k=>TRAIT.find(t=>t[0]===k)[2](p))&&(!s.fams.length||s.fams.some(f=>p.fam.includes(f)))&&(!s.gens.length||s.gens.includes(p.row));
 const picked=s=>s.traits.length+s.fams.length+s.gens.length;
 // ---- telling people with the same name apart
@@ -44,16 +45,17 @@ function row(p,why=[]){const twin=names[flat(p.n)]>1,sub=el('span','',line(p.yr?
  if(why.includes('aka'))sub.append(line('Also called '+p.aka));if(why.includes('real'))sub.append(line('Full name '+fullName(p)));
  if(!p.sure)sub.append(el('span','tag find-un','Not confirmed yet'));return FT.personRow(p,sub)}
 const linkRow=(href,pic,title,...lines)=>{const a=el('a','prow',pic,el('span','tx',el('b','',title),el('small','',...lines)));a.href=href;return a};
-const placeRow=k=>{const p=D.places[k],n=(bornAt[k]||[]).length,pic=el('span','av find-pin'+(p.r==='de'||p.r==='hu'?' eu':''),icon('born'));
- return linkRow(p.stop?'#/trips':'#/born/'+k,pic,placeName(k),line(p.stop?'A stop on the trip over':n?n+(n===1?' person':' people')+' born here':'Part of the family story'))};
+const placeRow=k=>{if(k.startsWith('g:'))return FT.graveRow(FT.cemeteries().get(k.slice(2)));const p=D.places[k],n=(bornAt[k]||[]).length,pic=el('span','av find-pin'+(FT.EURO.has(FT.placeLand(k))?' eu':''),icon('born'));
+ return linkRow('#/born/'+k,pic,placeName(k),line(p.stop?'A stop on the trip over':n?n+(n===1?' person':' people')+' born here':'Part of the family story'))};
 const recRow=r=>{let pic;if(r.poly){pic=el('span','find-rec',FT.slip(r,{small:true,ratio:1.15}))}else{pic=el('span','find-rec');const i=el('img');i.src='/familytree/sources/img/'+r.id+'.webp';i.alt='';i.loading='lazy';pic.append(i)}
  return linkRow('#/records/'+r.id,pic,r.t,line(r.yr+' · '+r.pl),line(FT.kinOf(r)))};
 const srcRow=s=>{const a=linkRow(s.u,el('span','av find-src',icon('records')),s.t,line(s.y+' · '+s.w),line('Opens in a new tab'));a.target='_blank';a.rel='noopener';return a};
 const letter=p=>(flat(p.l||p.nee)[0]||'').toUpperCase(),NONE='No last name yet';
 const cmp=(a,b)=>flat(a.l||a.nee).localeCompare(flat(b.l||b.nee))||flat(a.f).localeCompare(flat(b.f))||year(a)-year(b);
 
-function render(box){
- const s=load(),input=el('input','find-in'),clear=el('button','find-x',icon('close')),bar=el('form','find-bar',el('label','find-box',icon('find'),input,clear)),jump=el('div','chips find-jump'),panel=el('div','find-filters'),out=el('div','find-out'),say=el('p','find-say');
+function render(box,only){
+ const s=load();if(only==='photo'&&!FT.y){Object.assign(s,NEW(),{traits:['photo']});save(s)}
+ const input=el('input','find-in'),clear=el('button','find-x',icon('close')),bar=el('form','find-bar',el('label','find-box',icon('find'),input,clear)),jump=el('div','chips find-jump'),panel=el('div','find-filters'),out=el('div','find-out'),say=el('p','find-say');
  Object.assign(input,{type:'search',value:s.q,placeholder:'Name, place or record',autocomplete:'off',spellcheck:false,enterKeyHint:'search'});input.setAttribute('autocorrect','off');input.setAttribute('aria-label','Search people, places, church records and sources');
  clear.type='button';clear.setAttribute('aria-label','Clear the search');bar.setAttribute('role','search');say.setAttribute('role','status');
  const top=()=>scrollTo(0,0),chips=[];
@@ -64,15 +66,18 @@ function render(box){
  const clearBtn=t=>{const b=el('button','btn on-dk',t);b.type='button';b.onclick=wipe;return b};
  const group=(id,title,list,make,first)=>{const all=s.open.includes(id),h=el('h2','find-gh',title+' ',el('span','find-n',''+list.length)),g=el('section','find-g',h),ul=el('div','list',...list.slice(0,all?1e3:first).map(make));g.id='find-'+id;g.append(ul);
   if(!all&&list.length>first){const b=el('button','btn on-dk find-all','Show all '+list.length);b.type='button';b.onclick=()=>{s.open.push(id);save(s);ul.append(...list.slice(first).map(make));b.remove();ul.children[first]?.focus({preventScroll:true})};g.append(b)}return g};
- function atoz(list){const by=new Map;[...list].sort(cmp).forEach(p=>{const l=letter(p)||NONE;by.has(l)||by.set(l,[]);by.get(l).push(p)});const L=[...by.keys()].sort((a,b)=>(a===NONE)-(b===NONE)||a.localeCompare(b)),wrap=el('div','find-az'),grid=el('div','find-letters'),head=el('h2','find-gh','By last name'),long=list.length>24;
+ let finish=()=>{},warm=false;
+ function atoz(list){const by=new Map;[...list].sort(cmp).forEach(p=>{const l=letter(p)||NONE;by.has(l)||by.set(l,[]);by.get(l).push(p)});const L=[...by.keys()].sort((a,b)=>(a===NONE)-(b===NONE)||a.localeCompare(b)),wrap=el('div','find-az'),grid=el('div','find-letters'),head=el('h2','find-gh','By last name'),long=list.length>60;
   if(long)wrap.append(head,grid);
-  L.forEach(l=>{const h=el('h3','find-l',el('span','',l)),sec=el('section','',h,el('div','list',...by.get(l).map(p=>row(p))));
+  let shown=0;const later=[],box2=l=>{const ul=el('div','list'),ps=by.get(l),go=()=>{ul.style.minHeight='';ul.append(...ps.map(p=>row(p)))};if(shown<30||FT.y>200&&!warm)go();else{ul.style.minHeight=ps.length*96+'px';later.push(go)}shown+=ps.length;return ul};
+  finish=()=>{while(later.length)later.shift()()};const step=()=>{const t=performance.now();while(later.length&&performance.now()-t<12)later.shift()();if(later.length)setTimeout(step,16)};setTimeout(step,60);
+  L.forEach(l=>{const h=el('h3','find-l',el('span','',l)),sec=el('section','',h,box2(l));
    if(long){const up=el('button','find-up','All letters',icon('up'));up.type='button';up.onclick=()=>{scrollTo(0,head.getBoundingClientRect().top+scrollY-150);grid.firstChild.focus({preventScroll:true})};h.append(up);
-    const b=el('button','find-lt',l===NONE?'?':l);b.type='button';b.setAttribute('aria-label',l===NONE?NONE:'Last names starting with '+l);b.onclick=()=>scrollTo(0,sec.getBoundingClientRect().top+scrollY-bar.getBoundingClientRect().bottom);grid.append(b)}
+    const b=el('button','find-lt',l===NONE?'?':l);b.type='button';b.setAttribute('aria-label',l===NONE?NONE:'Last names starting with '+l);b.onclick=()=>{finish();scrollTo(0,sec.getBoundingClientRect().top+scrollY-bar.getBoundingClientRect().bottom)};grid.append(b)}
    wrap.append(sec)});return wrap}
  function draw(){save(s);const q=s.q.trim(),n=picked(s),ok=real.filter(p=>pass(p,s));clear.hidden=!s.q;
   chips.forEach(c=>{const on=s[c.set].includes(c.val),t={...s,[c.set]:c.set==='traits'?[...new Set([...s.traits,c.val])]:[c.val]},k=real.filter(p=>pass(p,t)).length;c.b.setAttribute('aria-pressed',on);c.n.textContent=k;c.b.disabled=!k&&!on});
-  panel.hidden=!!q&&!s.panel;out.replaceChildren();jump.replaceChildren();jump.hidden=!q;
+  panel.hidden=!!q&&!s.panel;finish=()=>{};out.replaceChildren();jump.replaceChildren();jump.hidden=!q;
   if(!q){say.textContent=n?(ok.length===1?'1 person':ok.length+' people'):'';say.hidden=!n;if(n)out.append(el('div','find-sum',say,clearBtn('Clear filters')));
    out.append(ok.length?atoz(ok):el('p','find-none','No one matches all of those together. Try turning one off.'));return}
   // look for a clean match first, and forgive typos only when there is none
@@ -94,6 +99,6 @@ function render(box){
  // scrolling the results puts the keyboard away; until then leave room to scroll past it
  out.addEventListener('touchmove',()=>{if(document.activeElement===input)input.blur()},{passive:true});
  const vv=window.visualViewport,room=()=>{const k=vv?innerHeight-vv.height*vv.scale:0;out.style.paddingBottom=k>120?k+'px':''};vv?.addEventListener('resize',room);
- box.append(bar,jump,panel,out);draw();return()=>vv?.removeEventListener('resize',room)}
+ box.append(bar,jump,panel,out);draw();warm=true;return()=>vv?.removeEventListener('resize',room)}
 FT.screen('find',{title:'Find',tab:'find',render});
 })();
