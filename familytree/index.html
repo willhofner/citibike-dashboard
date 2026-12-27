@@ -641,4 +641,27 @@ self.__m={mapName,ONMAP};
 const born=Date.parse(document.lastModified);get().then(x=>{v=x;if(x&&Date.parse(x)>born+60000&&!sessionStorage.fresh){try{sessionStorage.fresh=1}catch{}location.reload()}});
 const back=()=>{if(document.visibilityState!=='visible'){away=Date.now();return}if(away&&Date.now()-away>20000)get().then(x=>{if(v&&x&&x!==v)location.reload()})};
 document.addEventListener('visibilitychange',back);addEventListener('pageshow',e=>{if(e.persisted)get().then(x=>{if(v&&x&&x!==v)location.reload()})})}
+</script><style id="ftvs">
+#ftv{position:fixed;left:278px;bottom:20px;display:flex;height:44px;padding:4px;border-radius:22px;border:1px solid var(--line);background:var(--glass);color:var(--pale);font-weight:700;text-decoration:none;white-space:nowrap}
+#ftv .sw{display:flex}#ftv .sw>span{display:flex;align-items:center;gap:7px;padding:0 14px;border-radius:17px}#ftv .sw>.now{background:var(--pale);color:var(--ink);cursor:default}#ftv .to:hover{background:#ffffff22}#ftv svg{width:18px;height:18px;flex:none}#ftv .cap{display:none}
+@media(max-width:760px){#ftv{left:auto;right:12px;bottom:auto;top:2px;width:54px;height:42px;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;border-radius:8px;background:none}
+#ftv .sw{width:54px;height:25px;padding:2px;border-radius:13px;border:1px solid #ffffff55;background:#071b13}#ftv .sw>span{flex:1;justify-content:center;padding:0;border-radius:11px}#ftv .sw b{display:none}#ftv svg{width:16px;height:16px}#ftv .cap{display:block;font-size:14px;line-height:16px}}
+@media(min-width:761px) and (max-width:860px){#ftv svg{display:none}}
+@media(min-width:380px) and (max-width:760px){#ftv,#ftv .sw{width:72px}#ftv .cap::after{content:" view"}}
+@media(max-width:349px){#ftv{top:50px;right:64px;width:44px}#ftv .sw{width:44px}}
+</style>
+<a id="ftv" href="/familytree/mobile/" aria-label="Switch to phone view"><span class="sw"><span class="now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2.5" width="8" height="6" rx="2"/><rect x="2" y="15.5" width="8" height="6" rx="2"/><rect x="14" y="15.5" width="8" height="6" rx="2"/><path d="M12 8.5V12M6 15.5V12h12v3.5"/></svg><b>Tree</b></span><span class="to"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><b>Phone view</b></span></span><span class="cap" aria-hidden="true">Phone</span></a>
+<script>
+// Tree or phone view. The choice is remembered; anyone who never chose gets the tree.
+{const PV='/familytree/mobile/',a=document.getElementById('ftv'),bar=document.getElementById('bar'),card=document.getElementById('card'),hashP=h=>/^#p=./.test(h)?h:'';
+let v=null;try{v=localStorage.getItem('ftview')}catch{}
+// coming from the phone view, or pressing Back, means the tree was asked for
+let from=false;try{from=new URL(document.referrer).origin===location.origin&&new URL(document.referrer).pathname.startsWith(PV)}catch{}
+const nav=performance.getEntriesByType('navigation')[0]?.type;
+if(v==='phone'&&!from&&nav!=='back_forward')location.replace(PV+hashP(location.hash));
+// an open card wins over the address; its map link already holds the person's shared name
+const who=()=>card.hidden?hashP(location.hash):hashP(card.querySelector('a[href^="/familytree/map/#p="]')?.hash||'');
+const aim=()=>{a.href=PV+who()};a.addEventListener('pointerdown',aim);a.addEventListener('focus',aim);
+a.addEventListener('click',e=>{if(innerWidth>760&&e.target.closest('.now')){e.preventDefault();return}aim();try{localStorage.setItem('ftview','phone')}catch{}});
+const put=()=>{a.style.left=innerWidth>760?bar.getBoundingClientRect().right+6+'px':''};new ResizeObserver(put).observe(bar);addEventListener('resize',put);put()}
 </script></body></html>
