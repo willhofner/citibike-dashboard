@@ -1,12 +1,12 @@
 {
- "generated": "2026-12-25T16:56:31.638688+00:00",
+ "generated": "2027-01-01T17:49:22.563300+00:00",
  "source": "goodreads widget user 142098266",
  "summary": {
   "totalBooks": 58,
   "totalPages": 17850,
   "avgRating": 3.5,
   "fiveStars": 6,
-  "toRead": 86,
+  "toRead": 87,
   "currentlyReading": 0
  },
  "books": [
@@ -941,6 +941,24 @@
  ],
  "currentlyReading": [],
  "toRead": [
+  {
+   "id": 36454667,
+   "title": "Empire of Silence",
+   "author": "Christopher Ruocchio",
+   "pages": 753,
+   "isbn": "0756413028",
+   "rating": 0,
+   "review": null,
+   "dateRead": null,
+   "dateAdded": "2027-01-01",
+   "yearPublished": 2018,
+   "avgRating": 3.92,
+   "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1523897945l/36454667._SY475_.jpg",
+   "link": "https://www.goodreads.com/review/show/9234178168",
+   "shelves": [
+    "to-read"
+   ]
+  },
   {
    "id": 17994,
    "title": "The Code Book: The Science of Secrecy from Ancient Egypt to Quantum Cryptography",
